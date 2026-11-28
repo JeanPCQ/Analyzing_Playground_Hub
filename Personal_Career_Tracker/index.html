@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore Personal Career Tracker, a private, local-first job search organizer you can download and run on your computer.">
+  <title>Personal Career Tracker | Project Playground</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="detail-header">
+      <a class="back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
+      <p class="eyebrow">Local-first Python app · private data</p>
+      <h1>Personal Career Tracker</h1>
+      <p class="intro-copy">A private workspace for keeping job applications, contacts, follow-ups, notes, and document attachments organized. This is a project showcase, not a hosted service: you download and run the app on your own computer.</p>
+    </header>
+
+    <div class="detail-content">
+      <section class="detail-panel" aria-labelledby="preview-title">
+        <h2 id="preview-title">A look inside</h2>
+        <div class="project-preview" aria-label="Illustrative preview of the Personal Career Tracker interface">
+          <div class="preview-window-bar">
+            <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="preview-address">127.0.0.1:5001</span>
+            <span class="preview-local-label">LOCAL</span>
+          </div>
+          <div class="preview-app">
+            <div class="preview-toolbar">
+              <strong>Job Tracker</strong>
+              <span class="preview-search">Search applications</span>
+              <span class="preview-add">+ Add application</span>
+            </div>
+            <div class="preview-statuses"><span>All</span><span>Applied</span><span>Interviewing</span><span>Offer</span></div>
+            <div class="preview-table-heading"><strong>Applications</strong><span>Example entries</span></div>
+            <table class="preview-table" aria-hidden="true">
+              <thead><tr><th>Company</th><th>Position</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Northstar Labs</td><td>Product Analyst</td><td><span class="preview-status interviewing">Interviewing</span></td></tr>
+                <tr><td>Juniper Works</td><td>Data Specialist</td><td><span class="preview-status applied">Applied</span></td></tr>
+                <tr><td>Brightpath Co.</td><td>Research Associate</td><td><span class="preview-status offer">Offer</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="project-preview-footnote">Illustrative sample interface; this page does not connect to a live app.</p>
+      </section>
+
+      <section class="detail-panel" aria-labelledby="features-title">
+        <h2 id="features-title">What it helps you manage</h2>
+        <ul>
+          <li>Track applications, companies, roles, and progress through the job search.</li>
+          <li>Keep contact details, notes, and follow-up reminders together.</li>
+          <li>Organize PDF attachments and review your activity with charts and logs.</li>
+        </ul>
+        <p class="detail-note"><strong>Your information stays on your computer.</strong> The app runs locally at <code>http://127.0.0.1:5001</code>. Its database, contacts, logs, and PDFs are stored locally; the recommended data folder is <code>~/JobTrackerData</code>.</p>
+      </section>
+
+      <section class="detail-panel" aria-labelledby="setup-title">
+        <h2 id="setup-title">Run it on your computer</h2>
+        <ol>
+          <li>Download and extract the project ZIP, or clone the repository.</li>
+          <li>Install Python, open a terminal in the project folder, and install the dependencies.</li>
+          <li>Start the app and visit its local address in your browser.</li>
+        </ol>
+        <pre><code>python -m pip install -r requirements.txt
+python app.py</code></pre>
+        <p>On Windows, you can also double-click <code>run.bat</code>. The app will be available at <code>http://127.0.0.1:5001</code>.</p>
+        <div class="detail-actions">
+          <a class="detail-action" href="https://github.com/JeanPCQ/Personal_Career_Tracker/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download project ZIP <span aria-hidden="true">↗</span></a>
+          <a class="detail-action secondary" href="https://github.com/JeanPCQ/Personal_Career_Tracker" target="_blank" rel="noopener noreferrer">View GitHub repository <span aria-hidden="true">↗</span></a>
+          <a class="detail-action secondary" href="https://github.com/JeanPCQ/Personal_Career_Tracker#readme" target="_blank" rel="noopener noreferrer">Read setup instructions</a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="detail-footer">
+      <a class="back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
+      <span>Runs locally · not a hosted website</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -14,7 +14,7 @@
       <h1>Hey, I’m Jean Pierre<span class="wave" aria-hidden="true"> 👋</span></h1>
       <p class="intro-copy">
         I enjoy exploring how data and simple web apps can solve real-world problems.
-        This is my project playground—pick something that looks fun and give it a try.
+        Browse each preview, then open a demo or follow the steps to run a project on your computer.
       </p>
     </header>
 
@@ -39,37 +39,157 @@
       </div>
 
       <div class="project-grid">
-        <a class="project-card card-lime" href="sales-forecasting/index.html" data-technologies="javascript">
-          <span class="card-icon" aria-hidden="true">📈</span>
-          <span class="card-status">Interactive demo</span>
-          <h3>Sales Forecasting</h3>
-          <p>Upload sales data, compare forecasting methods, and see which one best fits the trend.</p>
-          <span class="card-link">Try the demo <span aria-hidden="true">↗</span></span>
-        </a>
+        <article class="project-card project-row" data-technologies="javascript">
+          <div class="project-row-copy">
+            <p class="project-row-label">Interactive demo · JavaScript</p>
+            <h3>Sales Forecasting</h3>
+            <p>Upload a sales CSV and compare four forecasting approaches to see which best fits the data.</p>
+            <ul class="project-row-features">
+              <li>CSV upload · up to 100 rows</li>
+              <li>Forecast charts · model accuracy comparison</li>
+            </ul>
+            <a class="card-link" href="sales-forecasting/index.html">View project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="project-row-preview">
+            <p class="project-preview-caption">Forecast comparison <span>· sample data</span></p>
+            <div class="project-preview">
+              <div class="preview-window-bar">
+                <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="preview-address">Sales Forecasting</span>
+                <span class="preview-local-label">DEMO</span>
+              </div>
+              <div class="preview-app">
+                <div class="preview-toolbar">
+                  <strong>Forecast performance</strong>
+                  <span class="preview-search">Sample_Product</span>
+                  <span class="preview-add">Upload CSV</span>
+                </div>
+                <div class="preview-statuses"><span>75% training</span><span>25% test data</span><span>MAPE</span></div>
+                <div class="preview-table-heading"><strong>Actual vs. forecast</strong><span>Example trend</span></div>
+                <div class="sales-preview-chart" aria-hidden="true">
+                  <svg viewBox="0 0 640 150" preserveAspectRatio="none">
+                    <path class="sales-chart-gridline" d="M0 25H640 M0 65H640 M0 105H640 M0 145H640"></path>
+                    <polyline class="sales-chart-line actual" points="0,112 80,99 160,47 240,102 320,94 400,116 480,91 560,96 640,80"></polyline>
+                    <polyline class="sales-chart-line naive" points="0,116 80,111 160,106 240,102 320,100 400,97 480,94 560,92 640,89"></polyline>
+                    <polyline class="sales-chart-line trend" points="0,122 80,116 160,109 240,103 320,96 400,90 480,83 560,77 640,70"></polyline>
+                  </svg>
+                </div>
+                <div class="sales-chart-legend"><span>Actual sales</span><span>Naive</span><span>Trend models</span></div>
+              </div>
+            </div>
+            <p class="project-preview-footnote">Illustrative interface preview. Upload your own CSV on the project page.</p>
+          </div>
+        </article>
 
-        <a class="project-card card-peach" href="Car-Estimator/index.html" data-technologies="javascript">
-          <span class="card-icon" aria-hidden="true">🚙</span>
-          <span class="card-status">Interactive demo</span>
-          <h3>Car Buy Estimator</h3>
-          <p>Explore vehicle valuations and market comparisons with a car-buying estimator.</p>
-          <span class="card-link">Take a look <span aria-hidden="true">↗</span></span>
-        </a>
+        <article class="project-card project-row" data-technologies="javascript">
+          <div class="project-row-copy">
+            <p class="project-row-label">Interactive demo · API key required</p>
+            <h3>Car Buy Estimator</h3>
+            <p>Estimate a vehicle’s future market value and compare it with projected purchase costs.</p>
+            <ul class="project-row-features">
+              <li>Compare up to three vehicle scenarios</li>
+              <li>Requires a MarketCheck API key and internet access</li>
+            </ul>
+            <a class="card-link" href="Car-Estimator/index.html">View project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="project-row-preview">
+            <p class="project-preview-caption">Vehicle analysis <span>· sample values</span></p>
+            <div class="project-preview">
+              <div class="preview-window-bar">
+                <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="preview-address">Car Buy Estimator</span>
+                <span class="preview-local-label">DEMO</span>
+              </div>
+              <div class="preview-app">
+                <div class="preview-toolbar">
+                  <strong>Vehicle details</strong>
+                  <span class="preview-search">VIN · ZIP · mileage</span>
+                  <span class="preview-add">Estimate</span>
+                </div>
+                <div class="preview-statuses"><span>Vehicle 1</span><span>Vehicle 2</span><span>Vehicle 3</span><span>Compare all</span></div>
+                <div class="estimator-preview-fields">
+                  <span><small>VIN</small>••••••1238</span>
+                  <span><small>ZIP code</small>10001</span>
+                  <span><small>Loan term</small>5 years</span>
+                </div>
+                <div class="preview-table-heading"><strong>Projected comparison</strong><span>Sample values</span></div>
+                <div class="estimator-preview-result"><strong>$24,800</strong><span>Sample market estimate</span></div>
+              </div>
+            </div>
+            <p class="project-preview-footnote">Illustrative preview, not a live valuation.</p>
+          </div>
+        </article>
 
-        <a class="project-card card-lavender" href="Local-API/index.html" data-technologies="sql">
-          <span class="card-icon" aria-hidden="true">🧰</span>
-          <span class="card-status">Developer tool</span>
-          <h3>Local Test Data API</h3>
-          <p>A Docker-ready API and database setup for testing, prototyping, and learning.</p>
-          <span class="card-link">See how it works <span aria-hidden="true">↗</span></span>
-        </a>
+        <article class="project-card project-row" data-technologies="sql python">
+          <div class="project-row-copy">
+            <p class="project-row-label">Local developer tool · Docker</p>
+            <h3>Local Test Data API</h3>
+            <p>A containerized FastAPI and PostgreSQL backend for storing and retrieving JSON records.</p>
+            <ul class="project-row-features">
+              <li>Docker Compose · persistent PostgreSQL data</li>
+              <li>Interactive API docs · local setup required</li>
+            </ul>
+            <a class="card-link" href="Local-API/index.html">View project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="project-row-preview">
+            <p class="project-preview-caption">API workflow <span>· local services</span></p>
+            <div class="project-preview">
+              <div class="preview-window-bar">
+                <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="preview-address">localhost:8000/docs</span>
+                <span class="preview-local-label">LOCAL</span>
+              </div>
+              <div class="api-preview-terminal">
+                <div><span class="api-method post">POST</span><code>/records</code><span class="api-action">store JSON</span></div>
+                <pre>{ "type": "example", "message": "hello world" }</pre>
+                <div><span class="api-method get">GET</span><code>/records</code><span class="api-action">retrieve records</span></div>
+                <p><span class="api-terminal-dot"></span> API + PostgreSQL running with Docker Compose</p>
+              </div>
+            </div>
+            <p class="project-preview-footnote">Illustrative workflow. Run the services to try the API.</p>
+          </div>
+        </article>
 
-        <a class="project-card card-blue" href="Car-Dealership/index.html" data-technologies="javascript">
-          <span class="card-icon" aria-hidden="true">🚗</span>
-          <span class="card-status">In progress</span>
-          <h3>Car Dealership Portal</h3>
-          <p>A dealership portal project that’s still being built. Check back as it takes shape!</p>
-          <span class="card-link">Visit the project <span aria-hidden="true">↗</span></span>
-        </a>
+        <article class="project-card project-row career-project-row" data-technologies="python">
+          <div class="project-row-copy">
+            <p class="project-row-label">Local-first Python app · private data</p>
+            <h3>Personal Career Tracker</h3>
+            <p>Keep job applications, contacts, follow-ups, notes, and PDF attachments organized in one private workspace.</p>
+            <ul class="project-row-features">
+              <li>Application tracking · charts · follow-up reminders</li>
+              <li>Runs locally · Windows launcher included</li>
+            </ul>
+            <a class="card-link" href="Personal_Career_Tracker/index.html">View project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="project-row-preview">
+            <p class="project-preview-caption">Job Tracker <span>· sample data</span></p>
+            <div class="project-preview">
+              <div class="preview-window-bar">
+                <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="preview-address">127.0.0.1:5001</span>
+                <span class="preview-local-label">LOCAL</span>
+              </div>
+              <div class="preview-app">
+                <div class="preview-toolbar">
+                  <strong>Job Tracker</strong>
+                  <span class="preview-search">Search applications</span>
+                  <span class="preview-add">+ Add application</span>
+                </div>
+                <div class="preview-statuses"><span>All</span><span>Applied</span><span>Interviewing</span><span>Offer</span></div>
+                <div class="preview-table-heading"><strong>Applications</strong><span>Example entries</span></div>
+                <table class="preview-table" aria-hidden="true">
+                  <thead><tr><th>Company</th><th>Position</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>Northstar Labs</td><td>Product Analyst</td><td><span class="preview-status interviewing">Interviewing</span></td></tr>
+                    <tr><td>Juniper Works</td><td>Data Specialist</td><td><span class="preview-status applied">Applied</span></td></tr>
+                    <tr><td>Brightpath Co.</td><td>Research Associate</td><td><span class="preview-status offer">Offer</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="project-preview-footnote">Illustrative interface preview, not a live app.</p>
+          </div>
+        </article>
       </div>
       <p class="no-projects" role="status" hidden>No projects match those tags yet. Try another tag!</p>
     </section>
@@ -78,6 +198,7 @@
       <p>Thanks for stopping by <span aria-hidden="true">✌️</span> More experiments coming soon.</p>
     </footer>
   </main>
+
   <script>
     const filterButtons = document.querySelectorAll('.filter-button');
     const projectCards = document.querySelectorAll('.project-card');

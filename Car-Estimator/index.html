@@ -53,6 +53,21 @@
       margin: 0 auto;
     }
 
+    .hub-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 26px;
+      color: #1f4fa8;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .hub-back-link:hover {
+      text-decoration: underline;
+    }
+
     /* API Key Section */
     .api-section {
       background: white;
@@ -382,6 +397,7 @@
 </head>
 <body>
   <div class="container">
+    <a class="hub-back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
     <!-- Header -->
     <div class="header">
       <h1>Car Buy Estimator</h1>
@@ -471,6 +487,7 @@
       <h2>Market Comparison</h2>
       <canvas id="carChart"></canvas>
     </div>
+    <a class="hub-back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
   </div>
 
   <script src="script.js"></script>

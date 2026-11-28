@@ -27,6 +27,20 @@
             overflow: hidden;
         }
 
+        .hub-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .hub-back-link:hover {
+            text-decoration: underline;
+        }
+
         .header {
             background: linear-gradient(135deg, #29a329 0%, #29a329 100%);
             color: white;
@@ -223,10 +237,12 @@
 <body>
     <div class="container">
         <div class="header">
+            <a class="hub-back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
             <h1>Local Test Data API</h1>
             <p>A ready-to-use containerized backend for testing, prototyping, and learning</p>
-            <p>📁 Download Right Now From <a href="https://github.com/JeanPCQ/Local_Test_Data_API/archive/refs/heads/main.zip" target="_blank"> GitHub</a>.</p>
-            <p>🌐 Vist the Site for technical explaination at <a href="https://github.com/JeanPCQ/Local_Test_Data_API/archive/refs/heads/main.zip" target="_blank"> GitHub</a>. </p>
+            <p>Download or explore the source from GitHub.</p>
+            <p><a href="https://github.com/JeanPCQ/Local_Test_Data_API/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download project ZIP</a> ·
+                <a href="https://github.com/JeanPCQ/Local_Test_Data_API#readme" target="_blank" rel="noopener noreferrer">Read the setup guide</a></p>
         </div>
 
         <div class="content">
@@ -296,6 +312,9 @@
   "value": 123
 }</code></div>
             </div>
+        </div>
+        <div style="padding: 0 40px 32px;">
+            <a class="hub-back-link" href="../index.html" style="color: #667eea;">← Back to all projects</a>
         </div>
     </div>
 </body>
