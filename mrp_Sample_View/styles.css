@@ -76,8 +76,9 @@ input:focus,select:focus { border-color:#68a982; box-shadow:0 0 0 3px #e4f2e9; }
 .promise-output strong { display:block; margin-bottom:4px; font-family:"Avenir Next",Avenir,sans-serif; font-size:14px; }
 .promise-output p { margin:0; color:#64756c; font-size:11px; line-height:1.55; }
 .empty-icon { width:33px; height:33px; display:grid; place-items:center; flex:none; color:var(--green); background:var(--green-soft); border-radius:10px; font-size:18px; }
-.promise-date { margin-right:10px; color:var(--green-dark); font-family:"Avenir Next",Avenir,sans-serif; font-size:19px; font-weight:800; }
+.promise-date { margin-right:10px; color:var(--green-dark); font-family:"Avenir Next",Avenir,sans-serif; font-size:24px; font-weight:800; }
 .promise-output.late .promise-date { color:var(--amber); }
+.status .requested-date { font-size:13px; font-weight:800; }
 .section-caption { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; margin:27px 0 11px; }
 .section-caption .eyebrow { margin-bottom:4px; }
 .section-caption h3 { margin:0; font-size:17px; }
@@ -95,7 +96,7 @@ tbody tr:hover { background:#fbfcfb; }
 .status::before { width:5px; height:5px; border-radius:50%; background:currentColor; content:""; }
 .status.covered { color:var(--green); background:var(--green-soft); }
 .status.partial,.status.eoq-suggested { color:var(--amber); background:var(--amber-soft); }
-.status.fulfilled,.status.buy-now { color:var(--green); background:var(--green-soft); }
+.status.buy-now { color:var(--green); background:var(--green-soft); }
 .status.empty { color:#718078; background:#edf1ed; }
 .status.stock { color:#236a49; background:#e2f2e7; }
 .status.on-time { color:#356c9a; background:#e8f1fa; }
@@ -108,6 +109,7 @@ tbody tr:hover { background:#fbfcfb; }
 .empty-row { padding:23px; color:var(--muted); text-align:center; }
 .rule-control { min-width:220px; }
 .callout { margin:-5px 0 15px; padding:11px 13px; color:#795b23; border:1px solid #f0dfb8; border-radius:8px; background:#fffbef; font-size:11px; }
+.allocation-value-note { margin:-2px 0 10px; color:var(--muted); font-size:10px; }
 .chart-card { margin-bottom:12px; padding:16px 17px 12px; border:1px solid var(--line); border-radius:11px; background:#fff; box-shadow:var(--shadow); }
 .chart-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:10px; }
 .chart-heading h3 { margin:0; font-size:16px; }
@@ -127,10 +129,6 @@ tbody tr:hover { background:#fbfcfb; }
 .chart-legend i.order-qty { background:#66a77c; }
 .chart-legend i.buy-now-key { background:#d46b5f; }
 .chart-legend i.need-date-key { width:8px; height:8px; border:2px solid #33483d; border-radius:50%; background:#fff; }
-.chart-legend i.baseline-demand { background:#f1cb85; }
-.chart-legend i.scenario-demand { background:#e5a84e; }
-.chart-legend i.baseline-receipt { background:#a9d2b7; }
-.chart-legend i.scenario-receipt { background:#4d9b70; }
 .timeline-filters { display:flex; gap:9px; }
 .timeline-filters label { display:grid; gap:4px; color:#748078; font-size:9px; font-weight:600; }
 .timeline-filters select { min-width:115px; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:#374940; font-size:10px; }
@@ -138,10 +136,6 @@ tbody tr:hover { background:#fbfcfb; }
 .inventory-card { padding:11px 14px 8px; box-shadow:none; }
 .inventory-card .chart-heading { margin-bottom:3px; }
 .inventory-card .chart-note { margin-bottom:2px; }
-.scenario-impact { margin: -17px 0 30px; }
-.scenario-impact[hidden] { display:none; }
-.scenario-legend { margin: 4px 0 12px; }
-.scenario-month-table { max-height:190px; }
 .inventory-legend { gap:8px 15px; margin-top:1px; }
 .inventory-legend i { width:9px; height:9px; border-radius:2px; }
 .inventory-legend i.inventory-line { width:15px; height:3px; border-radius:2px; background:#287c56; }

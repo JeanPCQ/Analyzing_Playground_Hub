@@ -136,12 +136,15 @@
       const runningBalance = remaining.reduce((sum, quantity, index) =>
         sum + (events[index].date <= line.schedule_date ? quantity : 0), 0);
       const status = allocated === 0 ? "Empty"
-        : short > 0 ? "Partial" : "FulFilled";
+        : short > 0 ? "Partial" : "Covered";
+      const timingStatus = allocated === 0 ? "-"
+        : short > 0 ? "Late" : "On-Time";
       result.push({
         ...line,
         allocated,
         short,
         status,
+        timing_status: timingStatus,
         sources,
         running_balance: runningBalance
       });
@@ -337,6 +340,7 @@
       bumped = allocations.filter((line) => !line.what_if).filter((line) => {
         const previous = before.get(lineKey(line));
         return previous && (previous.status !== line.status ||
+          previous.timing_status !== line.timing_status ||
           previous.allocated !== line.allocated || previous.short !== line.short);
       }).map((line) => lineKey(line));
     }
@@ -349,7 +353,8 @@
       const alternateByKey = new Map(alternate.allocations.map((line) => [lineKey(line), line]));
       ruleChanges = allocations.filter((line) => {
         const other = alternateByKey.get(lineKey(line));
-        return other && other.status !== line.status;
+        return other && (other.status !== line.status ||
+          other.timing_status !== line.timing_status);
       }).map((line) => lineKey(line));
     }
     return {

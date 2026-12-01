@@ -43,10 +43,16 @@
     samplePlan.buyerShortages.find((row) => row.item === "BULB-01" && row.site === "North").recommendation, "BUY NOW");
   checkValue("A partially supplied line is labeled Partial",
     samplePlan.allocations.find((line) => line.order_number === "SO-1001").status, "Partial");
-  checkValue("A fully supplied line is labeled FulFilled",
-    samplePlan.allocations.find((line) => line.order_number === "SO-2002").status, "FulFilled");
+  checkValue("Partial supply is labeled Late",
+    samplePlan.allocations.find((line) => line.order_number === "SO-1001").timing_status, "Late");
+  checkValue("A fully supplied line is labeled Covered",
+    samplePlan.allocations.find((line) => line.order_number === "SO-2002").status, "Covered");
+  checkValue("A covered line is labeled On-Time",
+    samplePlan.allocations.find((line) => line.order_number === "SO-2002").timing_status, "On-Time");
+  checkValue("A line without allocated supply has no timing status",
+    samplePlan.allocations.find((line) => line.order_number === "SO-1002").timing_status, "-");
   const peggedMug = samplePlan.allocations.find((line) => line.order_number === "SO-1003");
-  checkValue("Sample SO shows complete PO pegging", peggedMug.status, "FulFilled");
+  checkValue("Sample SO shows complete PO pegging", peggedMug.status, "Covered");
   checkValue("Sample SO identifies its PO", peggedMug.sources.some((source) => source.source === "PO-5002"), true);
   const mugTimeline = E.inventoryTimeline(base, { item: "MUG-01", site: "North", horizonMonths: 6 });
   checkValue("Inventory timeline has six monthly buckets", mugTimeline.length, 6);
@@ -83,6 +89,8 @@
   checkValue("Rule comparison highlights changed lines", schedulePlan.ruleChanges.length, 2);
   checkValue("No supply at another site is labeled Empty",
     schedulePlan.allocations.find((line) => line.order_number === "SO-C").status, "Empty");
+  checkValue("No allocated supply has no timing status",
+    schedulePlan.allocations.find((line) => line.order_number === "SO-C").timing_status, "-");
   const bumpedFixture = {
     ...allocationFixture,
     salesOrders: [

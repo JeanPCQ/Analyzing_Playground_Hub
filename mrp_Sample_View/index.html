@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A browser-only material requirements planning and promise-date demo.">
   <title>Promise Date Engine</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <header class="topbar">
@@ -38,8 +38,6 @@
       <button class="scenario-button" data-scenario="expedite"><span>02</span> Component short · expedite PO</button>
       <button class="scenario-button" data-scenario="supplier"><span>03</span> Component short · faster supplier</button>
     </section>
-    <section class="scenario-impact chart-card" id="scenario-impact" aria-live="polite" hidden></section>
-
     <nav class="tabs" aria-label="Planning views" role="tablist">
       <button class="tab active" id="tab-service" role="tab" aria-selected="true" aria-controls="view-service">Customer Service</button>
       <button class="tab" id="tab-buyer" role="tab" aria-selected="false" aria-controls="view-buyer">Buyer <span class="tab-count" id="buyer-count">0</span></button>
@@ -93,11 +91,11 @@
 
     <section class="view" id="view-planning" role="tabpanel" aria-labelledby="tab-planning" hidden>
       <div class="chart-card inventory-card">
-        <div class="chart-heading"><div><p class="eyebrow">INVENTORY TIMELINE</p><h3>Receipts, demand &amp; projected stock</h3></div><div class="timeline-filters">
+        <div class="chart-heading"><div><p class="eyebrow">INVENTORY TIMELINE</p><h3>Receipts, demand &amp; projected value</h3></div><div class="timeline-filters">
           <label>Item<select id="timeline-item"></select></label>
           <label>Site<select id="timeline-site"></select></label>
         </div></div>
-        <p class="chart-note">Monthly totals for the selected item/site scope · receipts at usable ETA · inventory floored at zero</p>
+        <p class="chart-note">Monthly dollar values at item cost · receipts at usable ETA · inventory floored at zero</p>
         <div id="inventory-chart" class="chart-area"></div>
       </div>
       <div class="view-heading planning-heading">
@@ -110,6 +108,7 @@
         </label>
       </div>
       <div class="callout" id="bump-callout" hidden></div>
+      <p class="allocation-value-note">$ Value = order quantity × selling price · Value In = order quantity × unit cost · Profit = $ Value − Value In</p>
       <div class="table-wrap" id="allocation-table"></div>
       <div class="section-caption"><div><p class="eyebrow">DATA</p><h3>Purchase orders</h3></div><p>Edits are shared with Customer Service and Buyer.</p></div>
       <div class="table-wrap" id="planning-po-table"></div>
@@ -141,8 +140,8 @@
   </main>
   <footer><span>Promise Date Engine</span><span>Illustrative planning logic · Not a production ERP</span><a href="README.md">Project notes</a></footer>
 
-  <script src="engine.js"></script>
-  <script src="sample-data.js"></script>
-  <script src="app.js"></script>
+  <script src="engine.js?v=2"></script>
+  <script src="sample-data.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
