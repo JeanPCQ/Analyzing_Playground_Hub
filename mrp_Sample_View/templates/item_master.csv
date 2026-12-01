@@ -1,1 +1,1 @@
-item,site,item_type,on_hand,safety_stock,lead_time_days,moq,order_multiple,unit_cost
+item,site,item_type,on_hand,safety_stock,lead_time_days,moq,order_multiple,unit_cost,unit_price

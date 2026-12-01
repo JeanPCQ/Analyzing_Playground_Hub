@@ -16,16 +16,16 @@
       { order_number: "PO-6001", line_number: 1, item: "BULB-01", quantity: 2, schedule_date: "2027-02-08", site: "South" }
     ],
     itemMaster: [
-      { item: "LAMP-01", site: "North", item_type: "make", on_hand: 1, safety_stock: 0, lead_time_days: 2, moq: 1, order_multiple: 1, unit_cost: 28 },
-      { item: "BASE-01", site: "North", item_type: "make", on_hand: 0, safety_stock: 0, lead_time_days: 1, moq: 1, order_multiple: 1, unit_cost: 10 },
-      { item: "BULB-01", site: "North", item_type: "buy", on_hand: 1, safety_stock: 1, lead_time_days: 5, moq: 4, order_multiple: 2, unit_cost: 2 },
-      { item: "FRAME-01", site: "North", item_type: "buy", on_hand: 0, safety_stock: 0, lead_time_days: 4, moq: 2, order_multiple: 1, unit_cost: 6 },
-      { item: "MUG-01", site: "North", item_type: "buy", on_hand: 12, safety_stock: 2, lead_time_days: 5, moq: 4, order_multiple: 2, unit_cost: 4 },
-      { item: "LAMP-01", site: "South", item_type: "make", on_hand: 1, safety_stock: 0, lead_time_days: 2, moq: 1, order_multiple: 1, unit_cost: 28 },
-      { item: "BASE-01", site: "South", item_type: "make", on_hand: 0, safety_stock: 0, lead_time_days: 1, moq: 1, order_multiple: 1, unit_cost: 10 },
-      { item: "BULB-01", site: "South", item_type: "buy", on_hand: 0, safety_stock: 0, lead_time_days: 5, moq: 2, order_multiple: 1, unit_cost: 2 },
-      { item: "FRAME-01", site: "South", item_type: "buy", on_hand: 0, safety_stock: 0, lead_time_days: 4, moq: 1, order_multiple: 1, unit_cost: 6 },
-      { item: "MUG-01", site: "South", item_type: "buy", on_hand: 8, safety_stock: 1, lead_time_days: 5, moq: 4, order_multiple: 2, unit_cost: 4 }
+      { item: "LAMP-01", site: "North", item_type: "make", on_hand: 1, safety_stock: 0, lead_time_days: 2, moq: 1, order_multiple: 1, unit_cost: 28, unit_price: 42 },
+      { item: "BASE-01", site: "North", item_type: "make", on_hand: 0, safety_stock: 0, lead_time_days: 1, moq: 1, order_multiple: 1, unit_cost: 10, unit_price: 15 },
+      { item: "BULB-01", site: "North", item_type: "buy", on_hand: 1, safety_stock: 1, lead_time_days: 5, moq: 4, order_multiple: 2, unit_cost: 2, unit_price: 3 },
+      { item: "FRAME-01", site: "North", item_type: "buy", on_hand: 0, safety_stock: 0, lead_time_days: 4, moq: 2, order_multiple: 1, unit_cost: 6, unit_price: 9 },
+      { item: "MUG-01", site: "North", item_type: "buy", on_hand: 12, safety_stock: 2, lead_time_days: 5, moq: 4, order_multiple: 2, unit_cost: 4, unit_price: 6 },
+      { item: "LAMP-01", site: "South", item_type: "make", on_hand: 1, safety_stock: 0, lead_time_days: 2, moq: 1, order_multiple: 1, unit_cost: 28, unit_price: 42 },
+      { item: "BASE-01", site: "South", item_type: "make", on_hand: 0, safety_stock: 0, lead_time_days: 1, moq: 1, order_multiple: 1, unit_cost: 10, unit_price: 15 },
+      { item: "BULB-01", site: "South", item_type: "buy", on_hand: 0, safety_stock: 0, lead_time_days: 5, moq: 2, order_multiple: 1, unit_cost: 2, unit_price: 3 },
+      { item: "FRAME-01", site: "South", item_type: "buy", on_hand: 0, safety_stock: 0, lead_time_days: 4, moq: 1, order_multiple: 1, unit_cost: 6, unit_price: 9 },
+      { item: "MUG-01", site: "South", item_type: "buy", on_hand: 8, safety_stock: 1, lead_time_days: 5, moq: 4, order_multiple: 2, unit_cost: 4, unit_price: 6 }
     ],
     bom: [
       { parent_item: "LAMP-01", component_item: "BASE-01", qty_per: 1 },
