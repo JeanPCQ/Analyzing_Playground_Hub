@@ -1,0 +1,4 @@
+parent_item,component_item,qty_per
+LAMP-01,BASE-01,1
+LAMP-01,BULB-01,2
+BASE-01,FRAME-01,1
