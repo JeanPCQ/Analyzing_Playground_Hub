@@ -1,0 +1,11 @@
+item,site,item_type,on_hand,safety_stock,lead_time_days,moq,order_multiple,unit_cost
+LAMP-01,North,make,1,0,2,1,1,28
+BASE-01,North,make,0,0,1,1,1,10
+BULB-01,North,buy,1,1,5,4,2,2
+FRAME-01,North,buy,0,0,4,2,1,6
+MUG-01,North,buy,12,2,5,4,2,4
+LAMP-01,South,make,1,0,2,1,1,28
+BASE-01,South,make,0,0,1,1,1,10
+BULB-01,South,buy,0,0,5,2,1,2
+FRAME-01,South,buy,0,0,4,1,1,6
+MUG-01,South,buy,8,1,5,4,2,4

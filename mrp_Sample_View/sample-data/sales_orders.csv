@@ -1,0 +1,6 @@
+order_number,line_number,item,quantity,schedule_date,site
+SO-1001,1,LAMP-01,2,2026-12-04,North
+SO-1002,1,LAMP-01,1,2027-01-04,North
+SO-1003,1,MUG-01,12,2027-02-04,North
+SO-2001,1,LAMP-01,1,2027-03-04,South
+SO-2002,1,MUG-01,2,2027-04-05,South

@@ -1,0 +1,5 @@
+item,supplier,lead_time_days,unit_cost
+BULB-01,Standard Supply,5,2
+BULB-01,Swift Components,2,3.5
+FRAME-01,Standard Supply,4,6
+FRAME-01,Swift Components,2,8

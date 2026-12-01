@@ -1,0 +1,59 @@
+# Promise Date Engine
+
+A browser-only MRP and supply-allocation portfolio demo. Open `index.html` locally or publish this folder with GitHub Pages. The sample dataset loads on startup; CSV imports are parsed in the browser and are never uploaded.
+
+## What it demonstrates
+
+- **Customer Service:** promise-date what-ifs, on-time/late comparison, immediate partial-ship quantity, and an explanation of the limiting material and supply.
+- **Buyer:** net buy shortages, MOQ/order-multiple sizing, release-date offsetting, past-due releases, supplier lead-time/cost trade-offs, and open-PO action suggestions.
+- **Planning:** a simple sales-order-to-supply view with separate source labels for stock and each PO, plus status. Lines are labeled **Stock**, **On-Time**, or **Late**. The compact all-items, all-sites inventory timeline uses one projected inventory line with monthly demand and PO receipts as bars; balances are floored at zero.
+- Buyer includes a small chart comparing suggested purchase quantities with net shortages.
+- All three views use the same editable in-memory dataset. A what-if line is shared with the buyer and planner until reset.
+
+## Run it
+
+Open `index.html` in a modern browser. For local testing, serve the folder with any static web server; no build step or backend is needed. The standalone `tests.html` page runs three deterministic promise-date scenarios and prints expected and actual dates.
+
+## MRP logic in plain language
+
+1. **Netting:** usable on-hand is `on_hand - safety_stock`. Safety stock stays protected; it is not automatically allocated. Purchase-order quantities enter the plan on the next working day after their scheduled receipt, allowing one working day for inspection.
+2. **Site boundaries:** each supply balance and requirement is keyed by both item and site. No cross-site netting or transfers are assumed.
+3. **Allocation:** finished-good demand is ordered by scheduled ship date, then order number and line. The alternate FCFS rule sorts by order number first. Receipts due after a line's ship date are not allocated to that line. Each order line is pegged to stock and/or the purchase order supplying it. The status is **Stock** when it is covered by stock alone, **On-Time** when a due PO also covers it, and **Late** when it remains short by its ship date. A new what-if order is compared with the baseline to highlight changed existing allocations.
+4. **Inventory timeline:** the default All view draws one inventory line with monthly demand and PO receipts as separate bars. The All scope totals item quantities across the selected sites; negative projections are displayed as zero, while shortages remain visible in the order and MRP views.
+4. **BOM explosion:** make-item demand adds its direct requirement and recursively creates component requirements, up to two component levels. Component demand retains its parent's site and ship date.
+5. **Lead-time offsetting:** the buyer's planned release date backs the item's lead time off the material need date using working days. Purchased material still receives the one-day inspection offset.
+6. **Lot sizing:** a net buy shortage is raised to at least MOQ, then rounded up to the configured order multiple.
+7. **Calendar:** Saturdays, Sundays, January 1, and December 25 are non-working days. The planning-today date can be changed in the header.
+
+The UI focuses on explainable planning mechanics, not a complete ERP solver. Its promise calculation recursively checks available supply and make-item components; the expandable MRP grid summarizes gross requirements and receipt timing. The sample sales orders and purchase orders are spaced across months so the inventory timeline has a visible horizon. Capacity, alternate BOMs, pegging across competing parent items, and production scheduling are intentionally out of scope.
+
+## Import format
+
+Import both required files together. Supporting files can be included in the same selection; when omitted, built-in sample item, BOM, and supplier data remain in use.
+
+| File | Required columns |
+| --- | --- |
+| `sales_orders.csv` | `order_number,line_number,item,quantity,schedule_date,site` |
+| `purchase_orders.csv` | `order_number,line_number,item,quantity,schedule_date,site` |
+| `item_master.csv` (optional) | `item,site,item_type,on_hand,safety_stock,lead_time_days,moq,order_multiple,unit_cost` |
+| `bom.csv` (optional) | `parent_item,component_item,qty_per` |
+| `suppliers.csv` (optional) | `item,supplier,lead_time_days,unit_cost` |
+
+Dates use real ISO calendar dates (`YYYY-MM-DD`). Order quantities and line numbers must be positive integers, and each `order_number + line_number` pair must be unique within its order file. Item/site references must exist in the item master. Import validation reports the filename, row, and issue and applies none of the files if an error is found. CSVs may contain additional columns; required columns must be present.
+
+Blank headers and complete sample CSVs are in `templates/` and `sample-data/`. Import accepts file-picker selection or drag-and-drop.
+
+## Design decisions
+
+- **Safety stock is never consumed automatically.** It is a planning buffer, not free supply. The engine deducts it before allocation and purchasing calculations.
+- **Receipt availability is delayed one working day.** This makes inspection explicit and prevents an arrival from being treated as usable on its dock date.
+- **Sites never share supply implicitly.** Inter-site movement needs its own transfer order, lead time, and cost model; quietly netting across sites would overpromise.
+- **No dependencies or backend.** The rules live in `engine.js` as input/output functions so they can be ported to Python. `app.js` owns the browser UI, CSV handling, and editable state.
+
+## What I'd add next
+
+- Finite work-center capacity and production calendars.
+- Forecast consumption and time fences.
+- Supplier reliability, confirmed dates, and risk-adjusted lead times.
+- Explicit multi-site transfer orders and transfer costs.
+- A Python engine with shared fixtures and parity tests against this JavaScript implementation.

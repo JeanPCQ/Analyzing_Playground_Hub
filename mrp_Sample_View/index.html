@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser-only material requirements planning and promise-date demo.">
+  <title>Promise Date Engine</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand-group">
+      <a class="hub-back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
+      <a class="brand" href="./" aria-label="Promise Date Engine home">
+        <span class="brand-mark">P</span>
+        <span>Promise Date Engine<small>MRP / supply allocation sandbox</small></span>
+      </a>
+    </div>
+    <div class="top-actions">
+      <label class="today-control">Planning today <input id="today" type="date"></label>
+      <button class="button button-quiet" id="import-open" type="button">Import data</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">SUPPLY, MADE VISIBLE</p>
+        <h1>Promise confidently.<br><span>Plan what it takes.</span></h1>
+        <p class="intro-copy">A small, transparent MRP workbench. Change a promise, inspect the shortage, and see the same demand ripple through buying and allocation.</p>
+      </div>
+      <div class="intro-note"><span class="live-dot"></span> Browser-only · Your files stay on this device</div>
+    </section>
+
+    <section class="scenario-strip" aria-label="Demo scenarios">
+      <div><p class="eyebrow">TRY A SCENARIO</p><strong>See how the plan responds</strong></div>
+      <button class="scenario-button" data-scenario="stock"><span>01</span> In stock and on time</button>
+      <button class="scenario-button" data-scenario="expedite"><span>02</span> Component short · expedite PO</button>
+      <button class="scenario-button" data-scenario="supplier"><span>03</span> Component short · faster supplier</button>
+    </section>
+
+    <nav class="tabs" aria-label="Planning views" role="tablist">
+      <button class="tab active" id="tab-service" role="tab" aria-selected="true" aria-controls="view-service">Customer Service</button>
+      <button class="tab" id="tab-buyer" role="tab" aria-selected="false" aria-controls="view-buyer">Buyer <span class="tab-count" id="buyer-count">0</span></button>
+      <button class="tab" id="tab-planning" role="tab" aria-selected="false" aria-controls="view-planning">Planning</button>
+      <span class="dataset-chip"><i></i> Shared dataset</span>
+    </nav>
+
+    <section class="view active" id="view-service" role="tabpanel" aria-labelledby="tab-service">
+      <div class="view-heading">
+        <div><p class="eyebrow">CUSTOMER SERVICE</p><h2>What happens if we order X?</h2></div>
+        <button id="reset-what-if" class="button button-quiet" type="button">Reset what-if</button>
+      </div>
+      <form class="promise-form" id="promise-form">
+        <label>Item<select id="promise-item" required></select></label>
+        <label>Quantity<input id="promise-quantity" type="number" min="1" step="1" value="1" required></label>
+        <label>Requested date<input id="promise-date" type="date" required></label>
+        <label>Site<select id="promise-site" required></select></label>
+        <button class="button button-primary" type="submit">Check promise <span aria-hidden="true">→</span></button>
+      </form>
+      <div id="promise-output" class="promise-output empty-state">
+        <div class="empty-icon">↗</div><div><strong>Ready when you are</strong><p>Choose an item and requested date to calculate a promise.</p></div>
+      </div>
+      <div class="section-caption"><div><p class="eyebrow">SHARED DEMAND</p><h3>Sales orders <span id="so-total" class="subtle-count"></span></h3></div><p>What-if lines are included in allocation and MRP.</p></div>
+      <div class="table-wrap" id="sales-table"></div>
+      <details class="data-details"><summary>Edit sales order lines <span>editable</span></summary><div class="table-wrap" id="sales-editor"></div></details>
+    </section>
+
+    <section class="view" id="view-buyer" role="tabpanel" aria-labelledby="tab-buyer" hidden>
+      <div class="chart-card">
+        <div class="chart-heading"><div><p class="eyebrow">BUYING PRIORITY</p><h3>Shortage vs. suggested order</h3></div><span class="chart-note">Order quantity includes MOQ and multiples</span></div>
+        <div id="buyer-chart" class="chart-area"></div>
+      </div>
+      <div class="view-heading">
+        <div><p class="eyebrow">BUYER</p><h2>What do we need to buy?</h2></div>
+        <span class="legend-note"><i class="legend-dot red"></i> Past-due release</span>
+      </div>
+      <div class="table-wrap" id="shortage-table"></div>
+      <div class="section-caption"><div><p class="eyebrow">SUPPLY IN FLIGHT</p><h3>Open purchase orders</h3></div><p>Actions reflect current demand and receiving dates.</p></div>
+      <div class="table-wrap" id="po-table"></div>
+      <div class="section-caption"><div><p class="eyebrow">DATA</p><h3>Item master &amp; BOM</h3></div><p>Edit cells to re-run the plan immediately.</p></div>
+      <details class="data-details"><summary>Item master <span>editable</span></summary><div class="table-wrap" id="item-master-table"></div></details>
+      <details class="data-details"><summary>Bill of materials <span>editable</span></summary><div class="table-wrap" id="bom-table"></div></details>
+      <details class="data-details"><summary>Suppliers <span>editable</span></summary><div class="table-wrap" id="suppliers-table"></div></details>
+    </section>
+
+    <section class="view" id="view-planning" role="tabpanel" aria-labelledby="tab-planning" hidden>
+      <div class="chart-card inventory-card">
+        <div class="chart-heading"><div><p class="eyebrow">INVENTORY TIMELINE</p><h3>Receipts, demand &amp; projected stock</h3></div><div class="timeline-filters">
+          <label>Item<select id="timeline-item"></select></label>
+          <label>Site<select id="timeline-site"></select></label>
+        </div></div>
+        <p class="chart-note">Monthly totals for the selected item/site scope · receipts at usable ETA · inventory floored at zero</p>
+        <div id="inventory-chart" class="chart-area"></div>
+      </div>
+      <div class="view-heading planning-heading">
+        <div><p class="eyebrow">PLANNING</p><h2>How is supply allocated?</h2></div>
+        <label class="rule-control">Allocation rule
+          <select id="allocation-rule">
+            <option value="schedule">Earliest schedule date</option>
+            <option value="fcfs">First-come-first-served by order no.</option>
+          </select>
+        </label>
+      </div>
+      <div class="callout" id="bump-callout" hidden></div>
+      <div class="table-wrap" id="allocation-table"></div>
+      <details class="data-details"><summary>Detailed MRP grid <span>optional detail</span></summary><div class="table-wrap" id="mrp-table"></div></details>
+      <div class="section-caption"><div><p class="eyebrow">DATA</p><h3>Purchase orders</h3></div><p>Edits are shared with Customer Service and Buyer.</p></div>
+      <div class="table-wrap" id="planning-po-table"></div>
+    </section>
+
+    <section class="data-import" id="import-section">
+      <div class="section-caption"><div><p class="eyebrow">YOUR INPUTS</p><h3>Import &amp; edit the plan</h3></div><p>CSV parsing happens locally in your browser. Nothing is uploaded.</p></div>
+      <div class="import-card" id="drop-zone">
+        <div class="upload-mark">↑</div>
+        <div><strong>Drop your CSV files here</strong><p>Or choose both order files and any supporting files.</p></div>
+        <button class="button button-secondary" id="choose-files" type="button">Choose CSV files</button>
+        <input id="file-input" type="file" accept=".csv,text/csv" multiple hidden>
+      </div>
+      <div class="import-links">
+        <span>Need a starting point?</span>
+        <a href="templates/sales_orders.csv" download>Blank SO</a>
+        <a href="templates/purchase_orders.csv" download>Blank PO</a>
+        <a href="templates/item_master.csv" download>Blank item master</a>
+        <a href="templates/bom.csv" download>Blank BOM</a>
+        <a href="templates/suppliers.csv" download>Blank suppliers</a>
+        <a href="sample-data/sales_orders.csv" download>Sample SO</a>
+        <a href="sample-data/purchase_orders.csv" download>Sample PO</a>
+        <a href="sample-data/item_master.csv" download>Sample item master</a>
+        <a href="sample-data/bom.csv" download>Sample BOM</a>
+        <a href="sample-data/suppliers.csv" download>Sample suppliers</a>
+      </div>
+      <div id="import-messages" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer><span>Promise Date Engine</span><span>Illustrative planning logic · Not a production ERP</span><a href="README.md">Project notes</a></footer>
+
+  <script src="engine.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

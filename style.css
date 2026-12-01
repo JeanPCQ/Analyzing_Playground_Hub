@@ -545,6 +545,21 @@ h2 {
   color: #1c7a6f;
 }
 
+.preview-status.mrp-stock {
+  background: #e2f2e7;
+  color: #236a49;
+}
+
+.preview-status.mrp-on-time {
+  background: #e8f1fa;
+  color: #356c9a;
+}
+
+.preview-status.mrp-late {
+  background: #fde9e6;
+  color: #bd4d43;
+}
+
 .project-preview-footnote {
   margin: 8px 0 0;
   color: #6b7684;
