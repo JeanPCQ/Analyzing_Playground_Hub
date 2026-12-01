@@ -140,6 +140,7 @@ tbody tr:hover { background:#fbfcfb; }
 .inventory-legend i { width:9px; height:9px; border-radius:2px; }
 .inventory-legend i.inventory-line { width:15px; height:3px; border-radius:2px; background:#287c56; }
 .inventory-legend i.demand-bar { background:#e5a84e; }
+.inventory-legend i.what-if-bar { background:#8768b5; }
 .inventory-legend i.receipt-bar { background:#4d9b70; }
 .supply-entry { display:flex; align-items:center; gap:7px; padding:2px 0; }
 .supply-label { display:inline-block; min-width:54px; padding:3px 6px; border-radius:5px; font-size:9px; text-align:center; }

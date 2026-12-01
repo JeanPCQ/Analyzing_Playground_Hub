@@ -67,7 +67,8 @@
           schedule_date: order.schedule_date,
           order_number: order.order_number,
           line_number: order.line_number,
-          parent_item: item
+          parent_item: item,
+          what_if: Boolean(order.what_if)
         });
         explode(component.component_item, required, order, depth + 1,
           new Set([...path, component.component_item]));
@@ -82,7 +83,8 @@
         schedule_date: order.schedule_date,
         order_number: order.order_number,
         line_number: order.line_number,
-        parent_item: ""
+        parent_item: "",
+        what_if: Boolean(order.what_if)
       });
       explode(order.item, Number(order.quantity), order, 0, new Set([order.item]));
     }
@@ -137,8 +139,7 @@
         sum + (events[index].date <= line.schedule_date ? quantity : 0), 0);
       const status = allocated === 0 ? "Empty"
         : short > 0 ? "Partial" : "Covered";
-      const timingStatus = allocated === 0 ? "-"
-        : short > 0 ? "Late" : "On-Time";
+      const timingStatus = allocated === 0 ? "-" : "On-Time";
       result.push({
         ...line,
         allocated,
@@ -190,12 +191,16 @@
         const grossRequirements = itemDemand.filter((row) =>
           row.schedule_date >= monthStart && row.schedule_date < monthEnd)
           .reduce((sum, row) => sum + Number(row.quantity), 0);
+        const whatIfRequirements = itemDemand.filter((row) =>
+          row.what_if && row.schedule_date >= monthStart && row.schedule_date < monthEnd)
+          .reduce((sum, row) => sum + Number(row.quantity), 0);
         projected += scheduledReceipts - grossRequirements;
         result.push({
           item: master.item, site: master.site, month: monthStart,
           scheduled_receipts: scheduledReceipts,
           receipt_orders: receiptsThisMonth.map((receipt) => receipt.order_number),
           gross_requirements: grossRequirements,
+          what_if_requirements: whatIfRequirements,
           projected_on_hand: Math.max(0, projected)
         });
       }
@@ -233,6 +238,7 @@
       const sortedDemands = demands.sort((a, b) => a.schedule_date.localeCompare(b.schedule_date));
       let running = available;
       let needDate = sortedDemands[0]?.schedule_date || today;
+      let firstShortDate = null;
       let peakShortage = 0;
       const events = receipts.map((po) => ({
         date: addWorkingDays(po.schedule_date, 1),
@@ -248,9 +254,12 @@
         while (demandIndex < sortedDemands.length && sortedDemands[demandIndex].schedule_date <= date) {
           running -= sortedDemands[demandIndex++].quantity;
         }
-        if (running < 0 && -running > peakShortage) {
-          peakShortage = -running;
-          needDate = date;
+        if (running < 0) {
+          if (firstShortDate === null) {
+            firstShortDate = date;
+            needDate = date;
+          }
+          peakShortage = Math.max(peakShortage, -running);
         }
       }
       shortage = Math.max(shortage, peakShortage);
