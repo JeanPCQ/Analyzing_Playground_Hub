@@ -7,6 +7,8 @@
   let selectedSuppliers = {};
   let lastPromise = null;
   let allocationRule = "schedule";
+  let buyerFilter = "all";
+  let activeScenario = null;
   const $ = (selector) => document.querySelector(selector);
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -99,16 +101,18 @@
     $("#promise-output").innerHTML = `<div class="empty-icon">${onTime ? "✓" : "!"}</div><div><strong>${prefix} <span class="status ${onTime ? "covered" : "late"}">${timing}</span></strong><p><b>Why this date?</b> ${esc(result.reason)} ${esc(partial)}</p></div>`;
   }
   function renderBuyer(plan) {
-    renderBuyerChart(plan.buyerShortages);
-    const shortageRows = plan.buyerShortages.map((row) => {
+    const shortages = plan.buyerShortages.filter((row) =>
+      buyerFilter === "all" || row.recommendation === buyerFilter);
+    renderBuyerChart(shortages);
+    const shortageRows = shortages.map((row) => {
       const suppliers = row.supplier_options;
       const selected = selectedSuppliers[row.item] || "";
       const supplierMarkup = suppliers.length
         ? `<select class="supplier-choice" data-item="${esc(row.item)}" aria-label="Choose supplier for ${esc(row.item)}"><option value=""${selected ? "" : " selected"}>Use item lead time</option>${suppliers.map((supplier) => `<option value="${esc(supplier.supplier)}"${supplier.supplier === selected ? " selected" : ""}>${esc(supplier.supplier)} · ${supplier.lead_time_days}d · $${Number(supplier.unit_cost).toFixed(2)}${supplier.extra_cost ? ` (+$${supplier.extra_cost.toFixed(2)})` : ""}</option>`).join("")}</select>`
         : "No supplier options";
-      return `<tr><td>${esc(row.item)}</td><td>${esc(row.site)}</td><td>${row.shortage}</td><td>${row.order_quantity}</td><td>${esc(row.need_date)}</td><td>${esc(row.release_date)} ${row.past_due ? '<span class="status past-due">past due</span>' : ""}</td><td>${supplierMarkup}</td></tr>`;
+      return `<tr><td>${esc(row.item)}</td><td>${esc(row.site)}</td><td>${row.shortage}</td><td>${row.order_quantity}</td><td>${esc(row.need_date)}</td><td>${esc(row.release_date)} ${row.past_due ? '<span class="status past-due">past due</span>' : ""}</td><td><span class="status ${row.recommendation === "BUY NOW" ? "buy-now" : "eoq-suggested"}">${esc(row.recommendation)}</span></td><td>${supplierMarkup}</td></tr>`;
     });
-    $("#shortage-table").innerHTML = table(["Item", "Site", "Net short", "Order qty", "Need date", "Planned release", "Supplier · lead · unit cost"], shortageRows, "No net buy shortages in the current plan.");
+    $("#shortage-table").innerHTML = table(["Item", "Site", "Net short", "Order qty", "Need date", "Planned release", "Recommendation", "Supplier · lead · unit cost"], shortageRows, "No recommendations match this filter.");
 
     const actions = new Map(plan.recommendations.map((row) => [`${row.order_number}::${row.line_number}`, row]));
     const poRows = data.purchaseOrders.map((po) => {
@@ -125,26 +129,53 @@
   function renderBuyerChart(shortages) {
     const target = $("#buyer-chart");
     if (!shortages.length) {
-      target.innerHTML = '<div class="timeline-empty">No shortage to buy: current supply covers the plan.</div>';
+      target.innerHTML = '<div class="timeline-empty">No recommendations match this filter.</div>';
       return;
     }
-    const rows = shortages.slice().sort((a, b) => b.shortage - a.shortage);
-    const maxQuantity = Math.max(1, ...rows.map((row) => row.order_quantity));
-    const height = rows.length * 52 + 30;
-    const plotWidth = 540;
+    const rows = shortages.slice().sort((a, b) =>
+      a.release_date.localeCompare(b.release_date) || a.item.localeCompare(b.item));
+    const start = new Date(`${rows.reduce((earliest, row) =>
+      row.release_date < earliest ? row.release_date : earliest, data.today).slice(0, 7)}-01T12:00:00Z`);
+    const lastDate = rows.reduce((latest, row) =>
+      row.need_date > latest ? row.need_date : latest, data.today);
+    const end = new Date(`${lastDate.slice(0, 7)}-01T12:00:00Z`);
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    end.setUTCDate(0);
+    const startDate = start.toISOString().slice(0, 10);
+    const endDate = end.toISOString().slice(0, 10);
+    const day = 86400000;
+    const totalDays = Math.max(1, (dateValue(endDate) - dateValue(startDate)) / day);
+    const width = 980, left = 175, right = 95, top = 41;
+    const plotWidth = width - left - right;
+    const x = (date) => left + ((dateValue(date) - dateValue(startDate)) / day) / totalDays * plotWidth;
+    const height = top + rows.length * 48 + 28;
+    const ticks = [];
+    for (let month = new Date(start); month <= end; month.setUTCMonth(month.getUTCMonth() + 1)) {
+      const date = month.toISOString().slice(0, 10);
+      ticks.push(`<line x1="${x(date)}" y1="${top - 10}" x2="${x(date)}" y2="${height - 24}" stroke="#edf1ed"/>
+        <text x="${x(date)}" y="${height - 7}" text-anchor="middle">${monthLabel(date)}</text>`);
+    }
+    const todayX = x(data.today);
     const chartRows = rows.map((row, index) => {
-      const y = 21 + index * 52;
-      const shortWidth = row.shortage / maxQuantity * plotWidth;
-      const orderWidth = row.order_quantity / maxQuantity * plotWidth;
-      return `<text class="chart-label" x="0" y="${y + 13}">${esc(row.item)}</text>
-        <text class="chart-small" x="0" y="${y + 28}">${esc(row.site)}</text>
-        <rect x="125" y="${y}" width="${orderWidth}" height="12" rx="4" fill="#66a77c"/>
-        <text x="${130 + orderWidth}" y="${y + 10}">${row.order_quantity} planned</text>
-        <rect x="125" y="${y + 17}" width="${shortWidth}" height="12" rx="4" fill="#d46b5f"/>
-        <text x="${130 + shortWidth}" y="${y + 27}">${row.shortage} short</text>`;
+      const center = top + index * 48 + 13;
+      const releaseX = x(row.release_date);
+      const needX = x(row.need_date);
+      const barStart = Math.min(releaseX, needX);
+      const barWidth = Math.max(3, Math.abs(needX - releaseX));
+      const color = row.recommendation === "BUY NOW" ? "#d46b5f" : "#66a77c";
+      return `<text class="chart-label" x="0" y="${center - 3}">${esc(row.item)}</text>
+        <text class="chart-small" x="0" y="${center + 12}">${esc(row.site)} · ${row.order_quantity} units</text>
+        <line x1="${barStart}" y1="${center}" x2="${barStart + barWidth}" y2="${center}" stroke="${color}" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="${releaseX}" cy="${center}" r="5" fill="${color}"><title>${esc(row.recommendation)} · release ${esc(row.release_date)}</title></circle>
+        <circle cx="${needX}" cy="${center}" r="5" fill="#33483d"><title>Need date ${esc(row.need_date)}</title></circle>`;
     }).join("");
-    target.innerHTML = `<svg viewBox="0 0 820 ${height}" role="img" aria-label="Net shortages compared with suggested purchase quantities">${chartRows}</svg>
-      <div class="chart-legend"><span><i class="order-qty"></i> Suggested purchase quantity</span><span><i class="shortage"></i> Net shortage</span></div>`;
+    target.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Buyer order release dates compared with material need dates">
+      ${ticks.join("")}
+      <line x1="${todayX}" y1="${top - 13}" x2="${todayX}" y2="${height - 24}" stroke="#377ea5" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="${todayX}" y="14" text-anchor="middle" fill="#377ea5">Today</text>
+      ${chartRows}
+    </svg>
+    <div class="chart-legend"><span><i class="buy-now-key"></i>BUY NOW / release date</span><span><i class="order-qty"></i>EOQ Suggested / release date</span><span><i class="need-date-key"></i>Material need date</span></div>`;
   }
   function renderPlanning(plan) {
     const bumped = new Set(plan.bumped);
@@ -155,7 +186,10 @@
       const supplyUsed = line.sources.length
         ? line.sources.map((source) => `<div class="supply-entry"><strong class="supply-label ${source.source_type === "Stock" ? "stock" : "po"}">${source.source_type === "Stock" ? "STOCK" : esc(source.source)}</strong><span>${source.quantity}</span></div>`).join("")
         : '<span class="muted-cell">—</span>';
-      return `<tr class="${rowClass}"><td>${esc(line.order_number)}${line.what_if ? '<span class="what-if-tag">what-if</span>' : ""}</td><td>${esc(line.item)}</td><td>${esc(line.site)}</td><td>${esc(line.schedule_date)}</td><td>${esc(line.quantity)}</td><td>${supplyUsed}</td><td>${statusTag(line.status)}</td></tr>`;
+      const status = line.status === "Empty"
+        ? '<span class="muted-cell" aria-label="Empty allocation">—</span>'
+        : statusTag(line.status);
+      return `<tr class="${rowClass}"><td>${esc(line.order_number)}${line.what_if ? '<span class="what-if-tag">what-if</span>' : ""}</td><td>${esc(line.item)}</td><td>${esc(line.site)}</td><td>${esc(line.schedule_date)}</td><td>${esc(line.quantity)}</td><td>${supplyUsed}</td><td>${status}</td></tr>`;
     });
     $("#allocation-table").innerHTML = table(["Sales order", "Item", "Site", "Ship date", "Qty", "Supply used", "Status"], allocRows, "No sales orders in the plan.");
     $("#bump-callout").hidden = !plan.bumped.length && !plan.ruleChanges.length;
@@ -163,12 +197,58 @@
       plan.bumped.length ? `What-if impact: ${plan.bumped.join(", ")} change allocation status or quantity.` : "",
       plan.ruleChanges.length ? `Priority-rule impact: ${plan.ruleChanges.join(", ")} change status under the alternate rule.` : ""
     ].filter(Boolean).join(" ");
-    const mrpRows = plan.mrp.map((row) => `<tr><td>${esc(row.item)}</td><td>${esc(row.site)}</td><td>${esc(row.date)}</td><td>${row.gross_requirements}</td><td>${row.scheduled_receipts}</td><td>${row.projected_on_hand}</td><td>${row.net_requirements || "—"}</td><td>${esc(row.planned_release_date || "—")}</td><td>${row.planned_order_releases || "—"}</td></tr>`);
-    $("#mrp-table").innerHTML = table(["Item", "Site", "Need date", "Gross req.", "Receipts", "Projected on hand", "Net req.", "Release date", "Planned release qty"], mrpRows, "No time-phased requirements.");
     fillSelect($("#timeline-site"), ["All", ...sites()], "All");
     fillSelect($("#timeline-item"), ["All", ...itemsAt($("#timeline-site").value)], "All");
     renderInventoryChart();
     editableTable($("#planning-po-table"), "purchaseOrders");
+  }
+  function renderScenarioImpact() {
+    const target = $("#scenario-impact");
+    if (!activeScenario) {
+      target.hidden = true;
+      target.innerHTML = "";
+      return;
+    }
+    const monthlyTotals = (source) => {
+      const rows = E.inventoryTimeline(source, { today: source.today, item: "All", site: "All", horizonMonths: 6 });
+      const months = [...new Set(rows.map((row) => row.month))].sort();
+      return months.map((month) => {
+        const monthRows = rows.filter((row) => row.month === month);
+        return {
+          month,
+          demand: monthRows.reduce((sum, row) => sum + row.gross_requirements, 0),
+          receipts: monthRows.reduce((sum, row) => sum + row.scheduled_receipts, 0)
+        };
+      });
+    };
+    const baseline = monthlyTotals({ ...PromiseDateSample, today: data.today });
+    const scenario = monthlyTotals(data);
+    const monthly = baseline.map((row, index) => ({ ...row, scenario: scenario[index] }));
+    const maximum = Math.max(1, ...monthly.flatMap((row) =>
+      [row.demand, row.scenario.demand, row.receipts, row.scenario.receipts]));
+    const width = 900, height = 220, left = 48, right = 18, top = 18, bottom = 35;
+    const plotHeight = height - top - bottom;
+    const plotWidth = width - left - right;
+    const y = (value) => top + plotHeight - value / maximum * plotHeight;
+    const zeroY = y(0);
+    const step = plotWidth / monthly.length;
+    const bars = monthly.map((row, index) => {
+      const center = left + index * step + step / 2;
+      const values = [row.demand, row.scenario.demand, row.receipts, row.scenario.receipts];
+      const fills = ["#f1cb85", "#e5a84e", "#a9d2b7", "#4d9b70"];
+      const rects = values.map((value, barIndex) => {
+        const barX = center - 25 + barIndex * 13;
+        const barY = y(value);
+        return `<rect x="${barX}" y="${barY}" width="10" height="${Math.max(1, zeroY - barY)}" rx="2" fill="${fills[barIndex]}"><title>${monthLabel(row.month)} · ${["Baseline demand", "Scenario demand", "Baseline receipts", "Scenario receipts"][barIndex]}: ${value}</title></rect>`;
+      }).join("");
+      return `${rects}<text x="${center}" y="${height - 12}" text-anchor="middle">${monthLabel(row.month)}</text>`;
+    }).join("");
+    const rows = monthly.map((row) => `<tr><td>${monthLabel(row.month)}</td><td>${row.demand}</td><td>${row.scenario.demand}</td><td>${row.receipts}</td><td>${row.scenario.receipts}</td></tr>`);
+    target.hidden = false;
+    target.innerHTML = `<div class="chart-heading"><div><p class="eyebrow">MONTH-BY-MONTH SCENARIO</p><h3>${esc(activeScenario)} · compared with sample plan</h3></div><span class="chart-note">Demand and usable receipts by month · all items and sites</span></div>
+      <div class="chart-area"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly demand and usable receipts compared between the baseline and selected scenario">${bars}</svg></div>
+      <div class="chart-legend scenario-legend"><span><i class="baseline-demand"></i>Baseline demand</span><span><i class="scenario-demand"></i>Scenario demand</span><span><i class="baseline-receipt"></i>Baseline receipts</span><span><i class="scenario-receipt"></i>Scenario receipts</span></div>
+      <div class="table-wrap scenario-month-table">${table(["Month", "Baseline demand", "Scenario demand", "Baseline receipts", "Scenario receipts"], rows)}</div>`;
   }
   function renderInventoryChart() {
     const item = $("#timeline-item").value;
@@ -239,6 +319,7 @@
     renderSales(plan);
     renderBuyer(plan);
     renderPlanning(plan);
+    renderScenarioImpact();
     renderPromise();
   }
 
@@ -266,6 +347,10 @@
     renderInventoryChart();
   });
   $("#timeline-item").addEventListener("change", renderInventoryChart);
+  $("#buyer-filter").addEventListener("change", (event) => {
+    buyerFilter = event.target.value;
+    renderBuyer(currentPlan());
+  });
   $("#promise-form").addEventListener("input", () => {
     if (!lastPromise) renderPromise();
   });
@@ -500,6 +585,7 @@
     data.salesOrders = data.salesOrders.map((row) => ({ ...row, what_if: false }));
     selectedSuppliers = {};
     lastPromise = null;
+    activeScenario = null;
     showImportMessage(`Imported ${files.length} file(s). Both order files were validated; optional supporting files use your imports or the current sample data.`);
     render();
   }
@@ -531,6 +617,7 @@
       selectedSuppliers = {};
       lastPromise = null;
       const scenario = button.dataset.scenario;
+      activeScenario = button.textContent.trim().replace(/^\d+\s*/, "");
       let request;
       if (scenario === "stock") {
         request = { item: "MUG-01", quantity: 1, requestedDate: "2026-12-02", site: "North" };

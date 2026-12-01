@@ -135,8 +135,8 @@
       const short = needed;
       const runningBalance = remaining.reduce((sum, quantity, index) =>
         sum + (events[index].date <= line.schedule_date ? quantity : 0), 0);
-      const status = short > 0 ? "Late"
-        : sources.every((source) => source.source_type === "Stock") ? "Stock" : "On-Time";
+      const status = allocated === 0 ? "Empty"
+        : short > 0 ? "Partial" : "FulFilled";
       result.push({
         ...line,
         allocated,
@@ -265,7 +265,9 @@
         })).sort((a, b) => Number(a.lead_time_days) - Number(b.lead_time_days));
         buyerShortages.push({
           item, site, shortage, order_quantity: plannedQty, need_date: needDate,
-          release_date: releaseDate, past_due: releaseDate < today, supplier_options: supplierOptions
+          release_date: releaseDate, past_due: releaseDate < today,
+          recommendation: releaseDate <= today ? "BUY NOW" : "EOQ Suggested",
+          supplier_options: supplierOptions
         });
       }
 

@@ -39,10 +39,14 @@
   checkValue("Buyer shows component short before late PO", E.plan(latePlan, { today: base.today })
     .buyerShortages.find((row) => row.item === "BULB-01" && row.site === "North").shortage, 8);
   const samplePlan = E.plan(base, { today: base.today });
-  checkValue("Sample stock-only line is labeled Stock",
-    samplePlan.allocations.find((line) => line.order_number === "SO-2002").status, "Stock");
+  checkValue("Past release is flagged BUY NOW",
+    samplePlan.buyerShortages.find((row) => row.item === "BULB-01" && row.site === "North").recommendation, "BUY NOW");
+  checkValue("A partially supplied line is labeled Partial",
+    samplePlan.allocations.find((line) => line.order_number === "SO-1001").status, "Partial");
+  checkValue("A fully supplied line is labeled FulFilled",
+    samplePlan.allocations.find((line) => line.order_number === "SO-2002").status, "FulFilled");
   const peggedMug = samplePlan.allocations.find((line) => line.order_number === "SO-1003");
-  checkValue("Sample SO shows on-time PO pegging", peggedMug.status, "On-Time");
+  checkValue("Sample SO shows complete PO pegging", peggedMug.status, "FulFilled");
   checkValue("Sample SO identifies its PO", peggedMug.sources.some((source) => source.source === "PO-5002"), true);
   const mugTimeline = E.inventoryTimeline(base, { item: "MUG-01", site: "North", horizonMonths: 6 });
   checkValue("Inventory timeline has six monthly buckets", mugTimeline.length, 6);
@@ -77,7 +81,8 @@
   checkValue("Rule toggle changes covered line", schedulePlan.allocations.find((line) => line.order_number === "SO-B").status ===
     fcfsPlan.allocations.find((line) => line.order_number === "SO-B").status, false);
   checkValue("Rule comparison highlights changed lines", schedulePlan.ruleChanges.length, 2);
-  checkValue("Supply does not cross sites", schedulePlan.allocations.find((line) => line.order_number === "SO-C").status, "Late");
+  checkValue("No supply at another site is labeled Empty",
+    schedulePlan.allocations.find((line) => line.order_number === "SO-C").status, "Empty");
   const bumpedFixture = {
     ...allocationFixture,
     salesOrders: [
@@ -102,6 +107,16 @@
   };
   checkValue("Safety-stock deficit stays protected",
     E.plan(safetyFixture, { today: base.today }).buyerShortages[0].shortage, 2);
+  const eoqFixture = {
+    ...allocationFixture,
+    salesOrders: [{ order_number: "SO-E", line_number: 1, item: "MUG-01", quantity: 100, schedule_date: "2027-03-31", site: "North" }],
+    itemMaster: [{ ...allocationFixture.itemMaster[0], on_hand: 0, lead_time_days: 30, moq: 1, order_multiple: 1 }]
+  };
+  const eoqRecommendation = E.plan(eoqFixture, { today: base.today }).buyerShortages[0];
+  checkValue("Future shortage is an EOQ suggestion",
+    eoqRecommendation.recommendation, "EOQ Suggested");
+  checkValue("Thirty-day lead-time release is timed before March demand",
+    eoqRecommendation.release_date.slice(0, 7), "2027-02");
 
   if (typeof document !== "undefined") {
     document.getElementById("results").textContent = results.join("\n");

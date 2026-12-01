@@ -10,7 +10,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-brand-group">
-      <a class="hub-back-link" href="../index.html"><span aria-hidden="true">←</span> Back to all projects</a>
+      <a class="hub-back-link" href="../index.html"><span aria-hidden="true">←</span> Project Playground</a>
       <a class="brand" href="./" aria-label="Promise Date Engine home">
         <span class="brand-mark">P</span>
         <span>Promise Date Engine<small>MRP / supply allocation sandbox</small></span>
@@ -38,6 +38,7 @@
       <button class="scenario-button" data-scenario="expedite"><span>02</span> Component short · expedite PO</button>
       <button class="scenario-button" data-scenario="supplier"><span>03</span> Component short · faster supplier</button>
     </section>
+    <section class="scenario-impact chart-card" id="scenario-impact" aria-live="polite" hidden></section>
 
     <nav class="tabs" aria-label="Planning views" role="tablist">
       <button class="tab active" id="tab-service" role="tab" aria-selected="true" aria-controls="view-service">Customer Service</button>
@@ -61,19 +62,25 @@
       <div id="promise-output" class="promise-output empty-state">
         <div class="empty-icon">↗</div><div><strong>Ready when you are</strong><p>Choose an item and requested date to calculate a promise.</p></div>
       </div>
-      <div class="section-caption"><div><p class="eyebrow">SHARED DEMAND</p><h3>Sales orders <span id="so-total" class="subtle-count"></span></h3></div><p>What-if lines are included in allocation and MRP.</p></div>
+      <div class="section-caption"><div><p class="eyebrow">SHARED DEMAND</p><h3>Sales orders <span id="so-total" class="subtle-count"></span></h3></div><p>What-if lines are included in allocation and buying recommendations.</p></div>
       <div class="table-wrap" id="sales-table"></div>
       <details class="data-details"><summary>Edit sales order lines <span>editable</span></summary><div class="table-wrap" id="sales-editor"></div></details>
     </section>
 
     <section class="view" id="view-buyer" role="tabpanel" aria-labelledby="tab-buyer" hidden>
       <div class="chart-card">
-        <div class="chart-heading"><div><p class="eyebrow">BUYING PRIORITY</p><h3>Shortage vs. suggested order</h3></div><span class="chart-note">Order quantity includes MOQ and multiples</span></div>
+        <div class="chart-heading"><div><p class="eyebrow">BUYING PRIORITY</p><h3>When should we order?</h3></div><span class="chart-note">Release date offsets the need date by item lead time</span></div>
         <div id="buyer-chart" class="chart-area"></div>
       </div>
       <div class="view-heading">
         <div><p class="eyebrow">BUYER</p><h2>What do we need to buy?</h2></div>
-        <span class="legend-note"><i class="legend-dot red"></i> Past-due release</span>
+        <label class="buyer-filter">Show
+          <select id="buyer-filter">
+            <option value="all">All recommendations</option>
+            <option value="BUY NOW">BUY NOW</option>
+            <option value="EOQ Suggested">EOQ Suggested</option>
+          </select>
+        </label>
       </div>
       <div class="table-wrap" id="shortage-table"></div>
       <div class="section-caption"><div><p class="eyebrow">SUPPLY IN FLIGHT</p><h3>Open purchase orders</h3></div><p>Actions reflect current demand and receiving dates.</p></div>
@@ -104,7 +111,6 @@
       </div>
       <div class="callout" id="bump-callout" hidden></div>
       <div class="table-wrap" id="allocation-table"></div>
-      <details class="data-details"><summary>Detailed MRP grid <span>optional detail</span></summary><div class="table-wrap" id="mrp-table"></div></details>
       <div class="section-caption"><div><p class="eyebrow">DATA</p><h3>Purchase orders</h3></div><p>Edits are shared with Customer Service and Buyer.</p></div>
       <div class="table-wrap" id="planning-po-table"></div>
     </section>
