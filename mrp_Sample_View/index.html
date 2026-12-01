@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A browser-only material requirements planning and promise-date demo.">
   <title>Promise Date Engine</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="topbar">
@@ -95,7 +95,7 @@
           <label>Item<select id="timeline-item"></select></label>
           <label>Site<select id="timeline-site"></select></label>
         </div></div>
-        <p class="chart-note">Monthly dollar values at item cost · receipts at usable ETA · inventory floored at zero</p>
+        <p class="chart-note">Monthly dollar values at item cost · what-if demand highlighted · receipts at usable ETA · inventory floored at zero</p>
         <div id="inventory-chart" class="chart-area"></div>
       </div>
       <div class="view-heading planning-heading">
@@ -108,7 +108,7 @@
         </label>
       </div>
       <div class="callout" id="bump-callout" hidden></div>
-      <p class="allocation-value-note">$ Value = order quantity × selling price · Value In = order quantity × unit cost · Profit = $ Value − Value In</p>
+      <p class="allocation-value-note">Quantity = units allocated from stock/POs · $ Value = order quantity × selling price · Value In = order quantity × unit cost · Profit = $ Value − Value In · Sample unit prices range from $30 to $900; imported amounts are used as entered.</p>
       <div class="table-wrap" id="allocation-table"></div>
       <div class="section-caption"><div><p class="eyebrow">DATA</p><h3>Purchase orders</h3></div><p>Edits are shared with Customer Service and Buyer.</p></div>
       <div class="table-wrap" id="planning-po-table"></div>
@@ -140,8 +140,8 @@
   </main>
   <footer><span>Promise Date Engine</span><span>Illustrative planning logic · Not a production ERP</span><a href="README.md">Project notes</a></footer>
 
-  <script src="engine.js?v=2"></script>
-  <script src="sample-data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="engine.js?v=4"></script>
+  <script src="sample-data.js?v=4"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

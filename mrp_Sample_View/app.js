@@ -51,7 +51,9 @@
     month: "short", year: "2-digit", timeZone: "UTC"
   });
   const money = (value) => Number.isFinite(value)
-    ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value)
+    ? new Intl.NumberFormat("en-US", {
+      style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0
+    }).format(value)
     : "—";
   const moneyAxis = (value) => new Intl.NumberFormat("en-US", {
     style: "currency", currency: "USD", maximumFractionDigits: 0
@@ -113,7 +115,7 @@
       const suppliers = row.supplier_options;
       const selected = selectedSuppliers[row.item] || "";
       const supplierMarkup = suppliers.length
-        ? `<select class="supplier-choice" data-item="${esc(row.item)}" aria-label="Choose supplier for ${esc(row.item)}"><option value=""${selected ? "" : " selected"}>Use item lead time</option>${suppliers.map((supplier) => `<option value="${esc(supplier.supplier)}"${supplier.supplier === selected ? " selected" : ""}>${esc(supplier.supplier)} · ${supplier.lead_time_days}d · $${Number(supplier.unit_cost).toFixed(2)}${supplier.extra_cost ? ` (+$${supplier.extra_cost.toFixed(2)})` : ""}</option>`).join("")}</select>`
+        ? `<select class="supplier-choice" data-item="${esc(row.item)}" aria-label="Choose supplier for ${esc(row.item)}"><option value=""${selected ? "" : " selected"}>Use item lead time</option>${suppliers.map((supplier) => `<option value="${esc(supplier.supplier)}"${supplier.supplier === selected ? " selected" : ""}>${esc(supplier.supplier)} · ${supplier.lead_time_days}d · ${money(Number(supplier.unit_cost))}${supplier.extra_cost ? ` (+${money(supplier.extra_cost)})` : ""}</option>`).join("")}</select>`
         : "No supplier options";
       return `<tr><td>${esc(row.item)}</td><td>${esc(row.site)}</td><td>${row.shortage}</td><td>${row.order_quantity}</td><td>${esc(row.need_date)}</td><td>${esc(row.release_date)} ${row.past_due ? '<span class="status past-due">past due</span>' : ""}</td><td><span class="status ${row.recommendation === "BUY NOW" ? "buy-now" : "eoq-suggested"}">${esc(row.recommendation)}</span></td><td>${supplierMarkup}</td></tr>`;
     });
@@ -198,9 +200,9 @@
       const salesValue = master ? Number(line.quantity) * Number(master.unit_price) : NaN;
       const valueIn = master ? Number(line.quantity) * Number(master.unit_cost) : NaN;
       const profit = salesValue - valueIn;
-      return `<tr class="${rowClass}"><td>${esc(line.order_number)}${line.what_if ? '<span class="what-if-tag">what-if</span>' : ""}</td><td>${esc(line.item)}</td><td>${esc(line.site)}</td><td>${esc(line.schedule_date)}</td><td>${money(salesValue)}</td><td>${money(valueIn)}</td><td>${money(profit)}</td><td>${supplyUsed}</td><td>${statusTag(line.status)}</td><td>${timingStatus}</td></tr>`;
+      return `<tr class="${rowClass}"><td>${esc(line.order_number)}${line.what_if ? '<span class="what-if-tag">what-if</span>' : ""}</td><td>${esc(line.item)}</td><td>${esc(line.site)}</td><td>${esc(line.schedule_date)}</td><td>${esc(line.allocated)}</td><td>${money(salesValue)}</td><td>${money(valueIn)}</td><td>${money(profit)}</td><td>${supplyUsed}</td><td>${statusTag(line.status)}</td><td>${timingStatus}</td></tr>`;
     });
-    $("#allocation-table").innerHTML = table(["Sales order", "Item", "Site", "Ship date", "$ Value", "Value In", "Profit", "Supply used", "Coverage status", "Timing status"], allocRows, "No sales orders in the plan.");
+    $("#allocation-table").innerHTML = table(["Sales order", "Item", "Site", "Ship date", "Quantity", "$ Value", "Value In", "Profit", "Supply used", "Coverage", "Timing"], allocRows, "No sales orders in the plan.");
     $("#bump-callout").hidden = !plan.bumped.length && !plan.ruleChanges.length;
     $("#bump-callout").textContent = [
       plan.bumped.length ? `What-if impact: ${plan.bumped.join(", ")} change allocation status or quantity.` : "",
@@ -231,6 +233,9 @@
         month,
         inventory: monthRows.reduce((sum, row) => sum + valueAtCost(row, row.projected_on_hand), 0),
         demand: monthRows.reduce((sum, row) => sum + valueAtCost(row, row.gross_requirements), 0),
+        whatIfDemand: monthRows.reduce((sum, row) => sum + valueAtCost(row, row.what_if_requirements), 0),
+        demandQuantity: monthRows.reduce((sum, row) => sum + row.gross_requirements, 0),
+        whatIfQuantity: monthRows.reduce((sum, row) => sum + row.what_if_requirements, 0),
         receipts: monthRows.reduce((sum, row) => sum + valueAtCost(row, row.scheduled_receipts), 0),
         purchaseOrders: [...new Set(monthRows.flatMap((row) => row.receipt_orders))]
       };
@@ -255,11 +260,22 @@
     const inventoryPoints = monthly.map((row, index) => `${x(index)},${y(row.inventory)}`).join(" ");
     const bars = monthly.map((row, index) => {
       const center = x(index);
-      const demandY = y(row.demand);
+      const baseDemand = row.demand - row.whatIfDemand;
+      const baseDemandY = y(baseDemand);
+      const whatIfY = y(row.whatIfDemand);
       const receiptY = y(row.receipts);
+      const baseDemandQuantity = row.demandQuantity - row.whatIfQuantity;
       const orderList = row.purchaseOrders.length ? ` (${row.purchaseOrders.join(", ")})` : "";
-      return `<rect x="${center - 17}" y="${demandY}" width="14" height="${Math.max(1, zeroY - demandY)}" rx="3" fill="#e5a84e"><title>${monthLabel(row.month)} demand value at cost: ${money(row.demand)}</title></rect>
-        <rect x="${center + 3}" y="${receiptY}" width="14" height="${Math.max(1, zeroY - receiptY)}" rx="3" fill="#4d9b70"><title>${monthLabel(row.month)} PO receipt value at cost: ${money(row.receipts)}${esc(orderList)}</title></rect>`;
+      const baseDemandBar = baseDemand > 0
+        ? `<rect x="${center - 25}" y="${baseDemandY}" width="12" height="${Math.max(1, zeroY - baseDemandY)}" rx="3" fill="#e5a84e"><title>${monthLabel(row.month)} demand value at cost: ${money(baseDemand)} (${baseDemandQuantity} units)</title></rect>`
+        : "";
+      const whatIfBar = row.whatIfDemand > 0
+        ? `<rect x="${center - 8}" y="${whatIfY}" width="12" height="${Math.max(1, zeroY - whatIfY)}" rx="3" fill="#8768b5"><title>${monthLabel(row.month)} what-if demand value at cost: ${money(row.whatIfDemand)} (${row.whatIfQuantity} units)</title></rect>`
+        : "";
+      const receiptBar = row.receipts > 0
+        ? `<rect x="${center + 9}" y="${receiptY}" width="12" height="${Math.max(1, zeroY - receiptY)}" rx="3" fill="#4d9b70"><title>${monthLabel(row.month)} PO receipt value at cost: ${money(row.receipts)}${esc(orderList)}</title></rect>`
+        : "";
+      return `${baseDemandBar}${whatIfBar}${receiptBar}`;
     }).join("");
     const inventoryMarkers = monthly.map((row, index) =>
       `<circle cx="${x(index)}" cy="${y(row.inventory)}" r="3.5" fill="#287c56"><title>${monthLabel(row.month)} inventory value at cost: ${money(row.inventory)}</title></circle>`).join("");
@@ -273,12 +289,12 @@
       ${inventoryMarkers}
       ${monthLabels}
     </svg>
-    <div class="chart-legend inventory-legend"><span><i class="inventory-line"></i>Inventory value at cost</span><span><i class="demand-bar"></i>Demand value at cost</span><span><i class="receipt-bar"></i>Receipt value at cost</span></div>`;
+    <div class="chart-legend inventory-legend"><span><i class="inventory-line"></i>Inventory value at cost</span><span><i class="demand-bar"></i>Demand value at cost</span><span><i class="what-if-bar"></i>What-if demand</span><span><i class="receipt-bar"></i>Receipt value at cost</span></div>`;
   }
   function render() {
     $("#today").value = data.today;
     fillSelect($("#promise-site"), sites(), "North");
-    fillSelect($("#promise-item"), itemsAt($("#promise-site").value), "LAMP-01");
+    fillSelect($("#promise-item"), itemsAt($("#promise-site").value), "EQUIP-01");
     $("#promise-date").value ||= data.salesOrders[0]?.schedule_date || data.today;
     const plan = currentPlan();
     renderSales(plan);
@@ -585,16 +601,16 @@
       const scenario = button.dataset.scenario;
       let request;
       if (scenario === "stock") {
-        request = { item: "MUG-01", quantity: 1, requestedDate: "2026-12-02", site: "North" };
+        request = { item: "TOOL-01", quantity: 1, requestedDate: "2026-12-02", site: "North" };
       } else if (scenario === "expedite") {
         data.purchaseOrders[0] = { ...data.purchaseOrders[0], quantity: 12, schedule_date: "2026-12-03" };
         data.itemMaster.find((row) => row.item === "BASE-01" && row.site === "North").on_hand = 6;
-        request = { item: "LAMP-01", quantity: 1, requestedDate: "2027-01-08", site: "North" };
+        request = { item: "EQUIP-01", quantity: 1, requestedDate: "2027-01-08", site: "North" };
       } else {
         data.purchaseOrders[0] = { ...data.purchaseOrders[0], quantity: 12, schedule_date: "2027-01-20" };
         data.itemMaster.find((row) => row.item === "BASE-01" && row.site === "North").on_hand = 6;
         selectedSuppliers["BULB-01"] = "Swift Components";
-        request = { item: "LAMP-01", quantity: 1, requestedDate: "2027-02-04", site: "North" };
+        request = { item: "EQUIP-01", quantity: 1, requestedDate: "2027-02-04", site: "North" };
       }
       $("#promise-item").value = request.item;
       $("#promise-site").value = request.site;
