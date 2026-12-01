@@ -35,7 +35,7 @@
           <p class="eyebrow">Made with curiosity</p>
           <h2 id="projects-title">The project shelf</h2>
         </div>
-        <p class="project-count" aria-live="polite">4 projects to explore</p>
+        <p class="project-count" aria-live="polite">5 projects to explore</p>
       </div>
 
       <div class="project-grid">
@@ -78,6 +78,47 @@
               </div>
             </div>
             <p class="project-preview-footnote">Illustrative interface preview. Upload your own CSV on the project page.</p>
+          </div>
+        </article>
+
+        <article class="project-card project-row" data-technologies="javascript">
+          <div class="project-row-copy">
+            <p class="project-row-label">Interactive demo · Browser-only</p>
+            <h3>Promise Date Engine</h3>
+            <p>Explore how sales orders, on-hand stock, and purchase orders combine to shape promise dates and material plans.</p>
+            <ul class="project-row-features">
+              <li>Customer Service, Buyer, and Planning views share one dataset</li>
+              <li>CSV imports stay in your browser · includes sample scenarios</li>
+            </ul>
+            <a class="card-link" href="mrp_Sample_View/index.html">View project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="project-row-preview">
+            <p class="project-preview-caption">Supply allocation <span>· sample data</span></p>
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window-bar">
+                <span class="preview-window-dots"><i></i><i></i><i></i></span>
+                <span class="preview-address">Promise Date Engine</span>
+                <span class="preview-local-label">DEMO</span>
+              </div>
+              <div class="preview-app">
+                <div class="preview-toolbar">
+                  <strong>How is supply allocated?</strong>
+                  <span class="preview-search">Earliest schedule date</span>
+                  <span class="preview-add">Planning</span>
+                </div>
+                <div class="preview-statuses"><span>Customer Service</span><span>Buyer</span><span>Planning</span></div>
+                <div class="preview-table-heading"><strong>Sales order → supply</strong><span>North site</span></div>
+                <table class="preview-table">
+                  <thead><tr><th>Sales order</th><th>Supply used</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <tr><td>SO-1001</td><td>STOCK · 1</td><td><span class="preview-status mrp-late">Late</span></td></tr>
+                    <tr><td>SO-1003</td><td>PO-5002 · 2</td><td><span class="preview-status mrp-on-time">On-Time</span></td></tr>
+                    <tr><td>SO-2001</td><td>STOCK · 1</td><td><span class="preview-status mrp-stock">Stock</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="project-preview-footnote">See how each sales order is pegged to stock or a specific purchase order.</p>
           </div>
         </article>
 
