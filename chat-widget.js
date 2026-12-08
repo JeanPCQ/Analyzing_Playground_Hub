@@ -21,6 +21,7 @@
   .cw-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f7f7f8}
   .cw-msg{max-width:85%;padding:8px 12px;border-radius:12px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
   .cw-user{align-self:flex-end;background:${COLOR};color:#fff}
+  .cw-bot a{color:${COLOR};font-weight:600;text-decoration:underline}
   .cw-bot{align-self:flex-start;background:#fff;color:#111;border:1px solid #e5e5e5}
   .cw-form{display:flex;border-top:1px solid #e5e5e5}
   .cw-form input{flex:1;border:none;padding:12px;font-size:14px;outline:none}
@@ -55,10 +56,34 @@
   function add(text, who) {
     const el = document.createElement("div");
     el.className = "cw-msg " + (who === "user" ? "cw-user" : "cw-bot");
-    el.textContent = text;
+    el.textContent = text; // textContent avoids HTML injection
     msgs.appendChild(el);
     msgs.scrollTop = msgs.scrollHeight;
     return el;
+  }
+
+  // Turns links in the bot's reply into clickable project names:
+  //   [Name](url)  or  "Name" (url)  ->  Name (clickable)
+  //   a bare (url) or url            ->  "View project" (clickable)
+  // Built with DOM nodes, not innerHTML, so replies can't inject HTML.
+  function renderReply(el, text) {
+    el.textContent = "";
+    const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|"([^"]+)"\s*\((https?:\/\/[^\s)]+)\)|\(\s*(https?:\/\/[^\s)]+)\s*\)|(https?:\/\/[^\s)]+)/g;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+      const label = m[1] || m[3] || "View project";
+      const url = (m[2] || m[4] || m[5] || m[6]).replace(/[.,;:!?]+$/, "");
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = label;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      el.appendChild(a);
+      last = re.lastIndex;
+    }
+    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+    msgs.scrollTop = msgs.scrollHeight;
   }
 
   add(GREETING, "bot");
@@ -82,11 +107,13 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Request failed");
-      typing.textContent = data.reply;
+      renderReply(typing, data.reply);
       history.push({ role: "assistant", content: data.reply });
     } catch (err) {
-      typing.textContent = "Sorry, something went wrong. Please try again.";
-      history.pop();
+      typing.textContent = (err && err.message && err.message !== "Failed to fetch" && err.message !== "Request failed")
+        ? err.message
+        : "Sorry, something went wrong. Please try again.";
+      history.pop(); // drop the unanswered question
     } finally {
       send.disabled = false;
       input.focus();
