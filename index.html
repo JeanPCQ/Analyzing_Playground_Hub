@@ -8,14 +8,26 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="page-shell">
+  <nav class="site-nav" aria-label="Main navigation">
+    <div class="site-nav-inner">
+      <div class="site-nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell" id="top">
     <header class="intro">
-      <p class="eyebrow"><span aria-hidden="true">✦</span> A little corner of the internet</p>
-      <h1>Hey, I’m Jean Pierre<span class="wave" aria-hidden="true"> 👋</span></h1>
-      <p class="intro-copy">
-        I enjoy exploring how data and simple web apps can solve real-world problems.
-        Browse each preview, then open a demo or follow the steps to run a project on your computer.
-      </p>
+      <div class="intro-content">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> A little corner of the internet</p>
+        <h1>Hey, I’m Jean Pierre<span class="wave" aria-hidden="true"> 👋</span></h1>
+        <p class="intro-copy">
+          I enjoy exploring how data and simple web apps can solve real-world problems.
+          Browse each preview, then open a demo or follow the steps to run a project on your computer.
+        </p>
+      </div>
+      <img class="intro-portrait" src="profile.jpg" alt="Portrait of Jean Pierre" width="240" height="240">
     </header>
 
     <section class="projects" id="projects" aria-labelledby="projects-title">
@@ -233,6 +245,38 @@
         </article>
       </div>
       <p class="no-projects" role="status" hidden>No projects match those tags yet. Try another tag!</p>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="section-heading contact-heading">
+        <div>
+          <p class="eyebrow">Let’s connect</p>
+          <h2 id="contact-title">Get in touch</h2>
+        </div>
+        <p class="contact-intro">I’d be happy to connect and hear from you.</p>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="https://www.linkedin.com/in/jean-pierre-c/" target="_blank" rel="noopener noreferrer">
+          <span class="contact-card-label">LinkedIn</span>
+          <span class="contact-card-detail">Connect professionally</span>
+          <span class="contact-card-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="contact-card" href="tel:+16096303074">
+          <span class="contact-card-label">Phone</span>
+          <span class="contact-card-detail">609-630-3074</span>
+          <span class="contact-card-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="contact-card" href="mailto:JeanPCQ@outlook.com">
+          <span class="contact-card-label">Email</span>
+          <span class="contact-card-detail">JeanPCQ@outlook.com</span>
+          <span class="contact-card-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="contact-card" href="https://github.com/JeanPCQ" target="_blank" rel="noopener noreferrer">
+          <span class="contact-card-label">GitHub</span>
+          <span class="contact-card-detail">View my projects</span>
+          <span class="contact-card-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </section>
 
     <footer class="footer">
