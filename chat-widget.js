@@ -62,13 +62,11 @@
     return el;
   }
 
-  // Turns links in the bot's reply into clickable project names:
-  //   [Name](url)  or  "Name" (url)  ->  Name (clickable)
-  //   a bare (url) or url            ->  "View project" (clickable)
+  // Turns safe links in the bot's reply into clickable text.
   // Built with DOM nodes, not innerHTML, so replies can't inject HTML.
   function renderReply(el, text) {
     el.textContent = "";
-    const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|"([^"]+)"\s*\((https?:\/\/[^\s)]+)\)|\(\s*(https?:\/\/[^\s)]+)\s*\)|(https?:\/\/[^\s)]+)/g;
+    const re = /\[([^\]]+)\]\(((?:https?:\/\/|mailto:|tel:)[^\s)]+)\)|"([^"]+)"\s*\(((?:https?:\/\/|mailto:|tel:)[^\s)]+)\)|\(\s*((?:https?:\/\/|mailto:|tel:)[^\s)]+)\s*\)|((?:https?:\/\/|mailto:|tel:)[^\s)]+)/g;
     let last = 0, m;
     while ((m = re.exec(text))) {
       if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
