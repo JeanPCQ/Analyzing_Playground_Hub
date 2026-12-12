@@ -256,7 +256,7 @@
       </div>
 
       <div class="story-list">
-        <article class="story-card">
+        <article class="story-card" id="story-duty-drawback">
           <details>
             <summary class="story-front-page">
               <span class="story-number">01</span>
@@ -287,7 +287,7 @@
             </div>
           </details>
         </article>
-        <article class="story-card">
+        <article class="story-card" id="story-mrp-shortages">
           <details>
             <summary class="story-front-page">
               <span class="story-number">02</span>
@@ -368,6 +368,17 @@
     const projectFileCabinet = document.querySelector('.project-file-cabinet');
     const projectCount = document.querySelector('.project-count');
     const noProjectsMessage = document.querySelector('.no-projects');
+
+    // Opens the story named in the URL hash, e.g. #story-duty-drawback from an assistant link.
+    const openStoryFromHash = () => {
+      const card = location.hash.startsWith('#story-') && document.getElementById(location.hash.slice(1));
+      const details = card && card.querySelector('details');
+      if (!details) return;
+      details.open = true;
+      card.scrollIntoView({ block: 'start' });
+    };
+    window.addEventListener('hashchange', openStoryFromHash);
+    openStoryFromHash();
 
     storyDetails.forEach(story => {
       story.addEventListener('toggle', () => {

@@ -7,8 +7,10 @@ const MAX_PORTFOLIO_CHARS = 14000;
 const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 const MAX_HISTORY = 8;
 const MAX_MESSAGE_CHARS = 1000;
-const MAX_TOKENS = 220;
-const MAX_SENTENCES = 5;
+const MAX_TOKENS = 300;
+const MAX_SENTENCES = 3;
+// Visible length: link URLs don't count, only the text the visitor reads.
+const MAX_REPLY_CHARS = 450;
 
 const RULES = `You are the portfolio assistant on Jean Pierre's portfolio website. Most visitors are recruiters and hiring managers.
 
@@ -17,11 +19,11 @@ const RULES = `You are the portfolio assistant on Jean Pierre's portfolio websit
 - For contact questions, share only the relevant public contact details and link them with Markdown.
 - If the facts do not answer a question, say that the information is not available and suggest contacting Jean Pierre.
 - Keep answers to 1-3 short sentences. Do not use a list unless asked.
-- Use the exact URLs provided in the facts. Never output a bare URL.
+- Write every link as [exact title](exact URL), using the title and URL given in the facts. Never write "View project", "here", or a bare URL.
 - Do not describe a daily purchase-order value as savings or shortage reduction. Preserve the wording of the stated outcomes.
 - Do not add unsupported praise or personal traits. Politely decline questions unrelated to Jean Pierre's work.`;
 
-let portfolioCache = { facts: "", loadedAt: 0 };
+let portfolioCache = { facts: "", links: [], loadedAt: 0 };
 
 export default {
   async fetch(request, env) {
@@ -73,30 +75,38 @@ export default {
       return json({ error: "No user message" }, 400, cors);
     }
 
-    let facts;
+    let facts, links;
     try {
-      facts = await loadPortfolio();
+      ({ facts, links } = await loadPortfolio());
     } catch (error) {
       console.error("Portfolio data error:", error?.message || error);
       return json({ error: "Portfolio information is temporarily unavailable." }, 503, cors);
     }
 
     try {
-      const result = await env.AI.run(MODEL, {
-        messages: [
-          { role: "system", content: `${RULES}\n\nPORTFOLIO FACTS:\n${facts}` },
-          ...history,
-        ],
-        max_tokens: MAX_TOKENS,
-      });
+      const system = `${RULES}\n\nPORTFOLIO FACTS:\n${facts}`;
+      const draft = await runModel(env, [{ role: "system", content: system }, ...history]);
+      if (!draft.text) throw new Error("Workers AI returned an empty reply.");
 
-      const reply =
-        (typeof result?.response === "string" && result.response) ||
-        result?.choices?.[0]?.message?.content ||
-        "";
+      let reply = normalizeLinks(draft.text, links);
+      if (draft.truncated || !fitsLimits(reply)) {
+        // Read the draft back and ask for a version that fits, once. Only the draft is sent,
+        // not the portfolio facts or history, so this call costs a fraction of the first.
+        // normalizeLinks below still strips any URL the shortener invents.
+        const revised = await runModel(env, [
+          {
+            role: "system",
+            content: `Shorten the text you are given to at most ${MAX_SENTENCES} complete sentences and under ${MAX_REPLY_CHARS} characters. Keep its meaning and keep every [title](URL) link exactly as written. Do not add new facts. If the last sentence is unfinished, drop it. Reply with the shortened text only.`,
+          },
+          { role: "user", content: reply },
+        ]).catch(() => null);
+        const candidate = revised?.text && normalizeLinks(revised.text, links);
+        if (candidate && !revised.truncated && fitsLimits(candidate)) reply = candidate;
+        else reply = (candidate && trimToFit(candidate)) || trimToFit(reply);
+      }
 
-      if (!reply) throw new Error("Workers AI returned an empty reply.");
-      return json({ reply: tidyReply(reply) }, 200, cors);
+      if (!reply) throw new Error("Workers AI reply could not be fitted to the length limits.");
+      return json({ reply }, 200, cors);
     } catch (error) {
       console.error("Workers AI error:", error?.message || error);
       const message = /limit|quota|429|neuron/i.test(String(error?.message || error))
@@ -120,15 +130,21 @@ async function loadPortfolio() {
   }
 
   const html = await response.text();
-  const facts = extractPortfolio(html).slice(0, MAX_PORTFOLIO_CHARS);
+  const links = [];
+  const facts = extractPortfolio(html, links).slice(0, MAX_PORTFOLIO_CHARS);
   if (!facts) throw new Error("Portfolio data contained no usable facts.");
 
-  portfolioCache = { facts, loadedAt: Date.now() };
-  return facts;
+  portfolioCache = { facts, links, loadedAt: Date.now() };
+  return portfolioCache;
 }
 
-function extractPortfolio(html) {
+// `links` collects every { title, url } the facts mention, so replies can be checked against them.
+function extractPortfolio(html, links = []) {
   const lines = [];
+  const addLink = (title, url) => {
+    links.push({ title, url });
+    return `[${title}](${url})`;
+  };
   const intro = extractElementsByClass(html, "header", "intro")[0];
   if (intro) {
     const text = htmlToText(intro.innerHtml);
@@ -157,7 +173,7 @@ function extractPortfolio(html) {
         technologies && `Technologies: ${technologies}`,
         description && `Description: ${htmlToText(description.innerHtml)}`,
         features.length && `Features: ${features.join("; ")}`,
-        url && `Project link: [${title}](${url})`,
+        url && `Project link: ${addLink(title, url)}`,
       ].filter(Boolean);
 
       return `PROJECT: ${title}\n${details.join("\n")}`;
@@ -172,11 +188,13 @@ function extractPortfolio(html) {
       const paragraphs = extractElementsByTag(story.innerHtml, "p")
         .map((paragraph) => htmlToText(paragraph.innerHtml))
         .filter(Boolean);
-      const storyUrl = `${PORTFOLIO_PAGE_URL}#stories`;
+      // Each story card has its own id so the link opens that article, not just the section.
+      const storyId = getAttribute(story.attributes, "id");
+      const storyUrl = `${PORTFOLIO_PAGE_URL}#${storyId || "stories"}`;
       return [
         `EXPERIENCE STORY: ${title}`,
         ...paragraphs.map((paragraph) => `- ${paragraph}`),
-        `Story link: [${title}](${storyUrl})`,
+        `Story link: ${addLink(title, storyUrl)}`,
       ].join("\n");
     })
     .filter(Boolean);
@@ -191,7 +209,7 @@ function extractPortfolio(html) {
           const name = label && htmlToText(label.innerHtml);
           const value = detail && htmlToText(detail.innerHtml);
           const url = resolveUrl(getAttribute(card.attributes, "href"));
-          return name && value && url ? `${name}: [${value}](${url})` : "";
+          return name && value && url ? `${name}: ${addLink(value, url)}` : "";
         })
         .filter(Boolean)
     : [];
@@ -283,12 +301,96 @@ function htmlToText(html) {
     .trim();
 }
 
-function tidyReply(text) {
-  const cleaned = text.trim().replace(/\n{2,}/g, "\n");
-  const sentenceEnd = /[.!?]["')\]]*(?=\s|$)/g;
-  const ends = [...cleaned.matchAll(sentenceEnd)].map((match) => match.index + match[0].length);
-  if (!ends.length) return cleaned;
-  return cleaned.slice(0, ends[Math.min(MAX_SENTENCES, ends.length) - 1]).trim();
+async function runModel(env, messages) {
+  const result = await env.AI.run(MODEL, { messages, max_tokens: MAX_TOKENS });
+  const text =
+    (typeof result?.response === "string" && result.response) ||
+    result?.choices?.[0]?.message?.content ||
+    "";
+  const finish = result?.choices?.[0]?.finish_reason || result?.finish_reason || "";
+  const outputTokens = result?.usage?.completion_tokens || 0;
+  return {
+    text: text.trim().replace(/\n{2,}/g, "\n"),
+    truncated: finish === "length" || outputTokens >= MAX_TOKENS,
+  };
+}
+
+const LINK_PATTERN =
+  /\[([^\]\n]+)\]\(\s*<?([^\s)>]+)>?\s*\)|<((?:https?:\/\/|mailto:|tel:)[^\s>]+)>|\(\s*((?:https?:\/\/|mailto:|tel:)[^\s)]+)\s*\)|((?:https?:\/\/|mailto:|tel:)[^\s)\]>]+)/g;
+
+// Rewrites every link in a reply as [title](url) using the titles from the portfolio facts,
+// whatever form the model wrote it in: Markdown, <url>, (url) or a bare URL.
+// Links that are not in the facts lose their URL, so the visitor never gets an invented one.
+function normalizeLinks(text, links) {
+  const key = (url) => url.replace(/[.,;:!?]+$/, "").replace(/\/(?=#|$)/, "").toLowerCase();
+  const known = new Map(links.map((link) => [key(link.url), link]));
+  let result = text.replace(LINK_PATTERN, (match, label, mdUrl, angleUrl, parenUrl, bareUrl) => {
+    const raw = mdUrl || angleUrl || parenUrl || bareUrl;
+    const trailing = bareUrl ? (bareUrl.match(/[.,;:!?]+$/) || [""])[0] : "";
+    const link = known.get(key(raw));
+    if (link) return `[${link.title}](${link.url})${trailing}`;
+    return label ? label : trailing;
+  });
+
+  // "the X story, available at [X](url)" -> "the [X](url) story": link the name where it is written.
+  for (const { title, url } of links) {
+    const name = escapeRegExp(title).replace(/['’]/g, "['’]");
+    const markdown = `[${title}](${url})`;
+    const repeated = new RegExp(
+      `${name}([^.!?\\[\\n]*?)[,:]?\\s*(?:(?:which is|that is|is)\\s+)?(?:(?:available|found|located)\\s+)?(?:at|here|on)?:?\\s*${escapeRegExp(markdown)}`,
+      "g"
+    );
+    // A function, not "$1": titles such as "$1.5M" would be read as replacement patterns.
+    result = result.replace(repeated, (match, between) => markdown + between);
+  }
+
+  return result
+    .replace(/\s*(?:<\s*)?View project\b\s*>?/gi, "")
+    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function visibleText(text) {
+  return text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+}
+
+// Positions just after each sentence end, ignoring punctuation inside a [title](url) link.
+function sentenceEnds(text) {
+  const linkSpans = [...text.matchAll(/\[[^\]]*\]\([^)]*\)/g)]
+    .map((match) => [match.index, match.index + match[0].length]);
+  const insideLink = (index) => linkSpans.some(([start, end]) => index > start && index < end);
+  return [...text.matchAll(/[.!?]["'’”)\]]*(?=\s|$)/g)]
+    .map((match) => match.index + match[0].length)
+    .filter((end) => !insideLink(end - 1));
+}
+
+function isComplete(text) {
+  const opened = (text.match(/[\[(<]/g) || []).length;
+  const closed = (text.match(/[\])>]/g) || []).length;
+  return /[.!?]["'’”)\]]*$/.test(text) && opened === closed;
+}
+
+function fitsLimits(text) {
+  return (
+    isComplete(text) &&
+    sentenceEnds(text).length <= MAX_SENTENCES &&
+    visibleText(text).length <= MAX_REPLY_CHARS
+  );
+}
+
+// Last resort: keep the longest run of whole sentences that fits. Never cuts inside a link.
+function trimToFit(text) {
+  const ends = sentenceEnds(text).slice(0, MAX_SENTENCES);
+  for (let i = ends.length - 1; i >= 0; i--) {
+    const candidate = text.slice(0, ends[i]).trim();
+    if (visibleText(candidate).length <= MAX_REPLY_CHARS && isComplete(candidate)) return candidate;
+  }
+  return "";
 }
 
 function json(data, status, headers = {}) {
