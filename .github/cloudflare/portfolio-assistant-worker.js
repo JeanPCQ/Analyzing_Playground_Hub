@@ -9,7 +9,7 @@ const MAX_HISTORY = 8;
 const MAX_MESSAGE_CHARS = 1000;
 const MAX_TOKENS = 300;
 const MAX_SENTENCES = 3;
-// Visible length: link URLs don't count, only the text the visitor reads.
+// Reply length without links: neither link titles nor URLs count.
 const MAX_REPLY_CHARS = 450;
 
 const RULES = `You are the portfolio assistant on Jean Pierre's portfolio website. Most visitors are recruiters and hiring managers.
@@ -90,22 +90,22 @@ export default {
 
       let reply = normalizeLinks(draft.text, links);
       if (draft.truncated || !fitsLimits(reply)) {
-        // Read the draft back and ask for a version that fits, once. Only the draft is sent,
+        // Read the draft back and have the AI rewrite it to fit, once. Only the draft is sent,
         // not the portfolio facts or history, so this call costs a fraction of the first.
-        // normalizeLinks below still strips any URL the shortener invents.
+        // If the rewrite fails, the draft is sent as is: length never turns into an error.
         const revised = await runModel(env, [
           {
             role: "system",
-            content: `Shorten the text you are given to at most ${MAX_SENTENCES} complete sentences and under ${MAX_REPLY_CHARS} characters. Keep its meaning and keep every [title](URL) link exactly as written. Do not add new facts. If the last sentence is unfinished, drop it. Reply with the shortened text only.`,
+            content: `Shorten the text you are given to at most ${MAX_SENTENCES} complete sentences and under ${MAX_REPLY_CHARS} characters, not counting [title](URL) links. Keep its meaning and keep every [title](URL) link exactly as written. Do not add new facts. If the last sentence is unfinished, drop it. Reply with the shortened text only.`,
           },
           { role: "user", content: reply },
-        ]).catch(() => null);
-        const candidate = revised?.text && normalizeLinks(revised.text, links);
-        if (candidate && !revised.truncated && fitsLimits(candidate)) reply = candidate;
-        else reply = (candidate && trimToFit(candidate)) || trimToFit(reply);
+        ]).catch((error) => {
+          console.error("Rewrite failed, sending the draft:", error?.message || error);
+          return null;
+        });
+        if (revised?.text) reply = normalizeLinks(revised.text, links);
       }
 
-      if (!reply) throw new Error("Workers AI reply could not be fitted to the length limits.");
       return json({ reply }, 200, cors);
     } catch (error) {
       console.error("Workers AI error:", error?.message || error);
@@ -346,7 +346,7 @@ function normalizeLinks(text, links) {
 
   return result
     .replace(/\s*(?:<\s*)?View project\b\s*>?/gi, "")
-    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .replace(/[ \t]+([.,;:!?])(?=\s|$)/g, "$1")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
@@ -355,42 +355,13 @@ function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function visibleText(text) {
-  return text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
-}
-
-// Positions just after each sentence end, ignoring punctuation inside a [title](url) link.
-function sentenceEnds(text) {
-  const linkSpans = [...text.matchAll(/\[[^\]]*\]\([^)]*\)/g)]
-    .map((match) => [match.index, match.index + match[0].length]);
-  const insideLink = (index) => linkSpans.some(([start, end]) => index > start && index < end);
-  return [...text.matchAll(/[.!?]["'’”)\]]*(?=\s|$)/g)]
-    .map((match) => match.index + match[0].length)
-    .filter((end) => !insideLink(end - 1));
-}
-
-function isComplete(text) {
-  const opened = (text.match(/[\[(<]/g) || []).length;
-  const closed = (text.match(/[\])>]/g) || []).length;
-  return /[.!?]["'’”)\]]*$/.test(text) && opened === closed;
-}
-
+// Fits when the text without its links (titles and URLs both left out) has at most
+// MAX_SENTENCES sentences and MAX_REPLY_CHARS characters, and no link is left unclosed.
 function fitsLimits(text) {
-  return (
-    isComplete(text) &&
-    sentenceEnds(text).length <= MAX_SENTENCES &&
-    visibleText(text).length <= MAX_REPLY_CHARS
-  );
-}
-
-// Last resort: keep the longest run of whole sentences that fits. Never cuts inside a link.
-function trimToFit(text) {
-  const ends = sentenceEnds(text).slice(0, MAX_SENTENCES);
-  for (let i = ends.length - 1; i >= 0; i--) {
-    const candidate = text.slice(0, ends[i]).trim();
-    if (visibleText(candidate).length <= MAX_REPLY_CHARS && isComplete(candidate)) return candidate;
-  }
-  return "";
+  const withoutLinks = text.replace(/\[[^\]]*\]\([^)]*\)/g, "");
+  const sentences = (withoutLinks.match(/[.!?]+(?=\s|$)/g) || []).length;
+  const unclosedLink = /\[[^\]]*$|\]\([^)]*$/.test(text);
+  return !unclosedLink && sentences <= MAX_SENTENCES && withoutLinks.length <= MAX_REPLY_CHARS;
 }
 
 function json(data, status, headers = {}) {
