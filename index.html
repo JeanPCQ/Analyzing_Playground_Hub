@@ -12,6 +12,7 @@
     <div class="site-nav-inner">
       <div class="site-nav-links">
         <a href="#projects">Projects</a>
+        <a href="#stories">Stories</a>
         <a href="#contact">Contact</a>
       </div>
     </div>
@@ -44,17 +45,19 @@
 
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Made with curiosity</p>
-          <h2 id="projects-title">The project shelf</h2>
+          <h2 id="projects-title">Project Files</h2>
         </div>
         <p class="project-count" aria-live="polite">5 projects to explore</p>
       </div>
 
-      <div class="project-grid">
+      <div class="project-grid project-organizer">
+        <div class="project-file-cabinet">
+          <div class="project-file-list" role="tablist" aria-label="Project files"></div>
+        </div>
         <article class="project-card project-row" data-technologies="javascript">
           <div class="project-row-copy">
             <p class="project-row-label">Interactive demo · JavaScript</p>
-            <h3>Sales Forecasting</h3>
+            <h3>Forecast Analysis</h3>
             <p>Upload a sales CSV and compare four forecasting approaches to see which best fits the data.</p>
             <ul class="project-row-features">
               <li>CSV upload · up to 100 rows</li>
@@ -67,7 +70,7 @@
             <div class="project-preview">
               <div class="preview-window-bar">
                 <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="preview-address">Sales Forecasting</span>
+                <span class="preview-address">Forecast Analysis</span>
                 <span class="preview-local-label">DEMO</span>
               </div>
               <div class="preview-app">
@@ -96,7 +99,7 @@
         <article class="project-card project-row" data-technologies="javascript">
           <div class="project-row-copy">
             <p class="project-row-label">Interactive demo · Browser-only</p>
-            <h3>Promise Date Engine</h3>
+            <h3>MRP Analysis</h3>
             <p>Explore how sales orders, on-hand stock, and purchase orders combine to shape promise dates and material plans.</p>
             <ul class="project-row-features">
               <li>Customer Service, Buyer, and Planning views share one dataset</li>
@@ -109,7 +112,7 @@
             <div class="project-preview" aria-hidden="true">
               <div class="preview-window-bar">
                 <span class="preview-window-dots"><i></i><i></i><i></i></span>
-                <span class="preview-address">Promise Date Engine</span>
+                <span class="preview-address">MRP Analysis</span>
                 <span class="preview-local-label">DEMO</span>
               </div>
               <div class="preview-app">
@@ -137,7 +140,7 @@
         <article class="project-card project-row" data-technologies="javascript">
           <div class="project-row-copy">
             <p class="project-row-label">Interactive demo · API key required</p>
-            <h3>Car Buy Estimator</h3>
+            <h3>Purchase Estimator</h3>
             <p>Estimate a vehicle’s future market value and compare it with projected purchase costs.</p>
             <ul class="project-row-features">
               <li>Compare up to three vehicle scenarios</li>
@@ -150,7 +153,7 @@
             <div class="project-preview">
               <div class="preview-window-bar">
                 <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="preview-address">Car Buy Estimator</span>
+                <span class="preview-address">Purchase Estimator</span>
                 <span class="preview-local-label">DEMO</span>
               </div>
               <div class="preview-app">
@@ -176,7 +179,7 @@
         <article class="project-card project-row" data-technologies="sql python">
           <div class="project-row-copy">
             <p class="project-row-label">Local developer tool · Docker</p>
-            <h3>Local Test Data API</h3>
+            <h3>Local Test API</h3>
             <p>A containerized FastAPI and PostgreSQL backend for storing and retrieving JSON records.</p>
             <ul class="project-row-features">
               <li>Docker Compose · persistent PostgreSQL data</li>
@@ -206,7 +209,7 @@
         <article class="project-card project-row career-project-row" data-technologies="python">
           <div class="project-row-copy">
             <p class="project-row-label">Local-first Python app · private data</p>
-            <h3>Personal Career Tracker</h3>
+            <h3>Career Tracker</h3>
             <p>Keep job applications, contacts, follow-ups, notes, and PDF attachments organized in one private workspace.</p>
             <ul class="project-row-features">
               <li>Application tracking · charts · follow-up reminders</li>
@@ -247,6 +250,79 @@
       <p class="no-projects" role="status" hidden>No projects match those tags yet. Try another tag!</p>
     </section>
 
+    <section class="stories" id="stories" aria-labelledby="stories-title">
+      <div class="section-heading">
+        <h2 id="stories-title">Stories</h2>
+      </div>
+
+      <div class="story-list">
+        <article class="story-card">
+          <details>
+            <summary class="story-front-page">
+              <span class="story-number">01</span>
+              <h3>Metrohm’s $1.5M Duty Drawback Submission</h3>
+              <span class="story-toggle story-toggle-open">Read <span aria-hidden="true">+</span></span>
+              <span class="story-toggle story-toggle-close">Close <span aria-hidden="true">−</span></span>
+            </summary>
+            <div class="story-body">
+              <p class="story-kicker">METROHM · DATA ANALYSIS</p>
+              <p class="story-summary">
+                Using SQL and Python, Jean Pierre analyzed five years of data from multiple sources, extracting, cleaning, and transforming it to support a $1.5 million duty drawback submission.
+              </p>
+              <div class="story-details">
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The challenge</p>
+                  <p>Bring together five years of information from different data sources to support a duty drawback submission.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The approach</p>
+                  <p>Jean Pierre used SQL to pull the data and Python for the deeper analytical work, extracting, cleaning, and transforming the records. He worked with the Director of Operations on the effort.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The result</p>
+                  <p>The prepared data supported submission of a $1.5 million duty drawback claim.</p>
+                </div>
+                <p class="story-tools"><strong>Tools:</strong> SQL · Python</p>
+              </div>
+            </div>
+          </details>
+        </article>
+        <article class="story-card">
+          <details>
+            <summary class="story-front-page">
+              <span class="story-number">02</span>
+              <h3>MRP Development Addressed $150K in Daily Shortages</h3>
+              <span class="story-toggle story-toggle-open">Read <span aria-hidden="true">+</span></span>
+              <span class="story-toggle story-toggle-close">Close <span aria-hidden="true">−</span></span>
+            </summary>
+            <div class="story-body">
+              <p class="story-kicker">MRP · OPERATIONS AND PLANNING</p>
+              <p class="story-summary">
+                Jean Pierre developed MRP tools for Metrohm and Netceed to guide shortage-based purchasing and provide supplier ETAs using optimized-distance allocation.
+              </p>
+              <div class="story-details">
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The challenge</p>
+                  <p>A team had recently transitioned to a new WMS and needed guidance using the system while responding to material shortages.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The approach</p>
+                  <p>Jean Pierre led the data review and defined the business logic. He verified the key inputs: available stock, open purchase orders, open sales orders, minimum order quantities (MOQ), economic order quantities (EOQ) and safety stock. He then built the ETL process to extract, transform and clean the data, applied the business logic, validated the results and stored them in a reusable SQL table.</p>
+                  <p>The pre-allocation logic began with FIFO, matching supply to demand by Demand Date and Schedule Date (ETA). As order volume and data complexity grew, he refined it into MRP-style pegging to find the optimal allocation.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The scale and outcomes</p>
+                  <p><strong>Netceed:</strong> Shortage-driven purchase orders were valued at $100K–$150K per day, and order cancellations valued at $100K were avoided.</p>
+                  <p><strong>Metrohm:</strong> Avoided $80K in unnecessary production and reduced shortages by $40K.</p>
+                </div>
+              </div>
+              <p class="story-tools"><strong>Tools:</strong> SQL · Python</p>
+            </div>
+          </details>
+        </article>
+      </div>
+    </section>
+
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="section-heading contact-heading">
         <div>
@@ -285,27 +361,100 @@
   </main>
 
   <script>
+    const storyDetails = document.querySelectorAll('.story-card details');
     const filterButtons = document.querySelectorAll('.filter-button');
-    const projectCards = document.querySelectorAll('.project-card');
+    const projectCards = [...document.querySelectorAll('.project-card')];
+    const projectFileList = document.querySelector('.project-file-list');
+    const projectFileCabinet = document.querySelector('.project-file-cabinet');
     const projectCount = document.querySelector('.project-count');
     const noProjectsMessage = document.querySelector('.no-projects');
+
+    storyDetails.forEach(story => {
+      story.addEventListener('toggle', () => {
+        if (story.open) {
+          storyDetails.forEach(otherStory => {
+            if (otherStory !== story) otherStory.open = false;
+          });
+        }
+      });
+    });
+
+    const projectFileTabs = projectCards.map((card, index) => {
+      const tab = document.createElement('button');
+
+      tab.className = 'project-file-tab';
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', 'false');
+      tab.setAttribute('aria-controls', `project-panel-${index + 1}`);
+      tab.tabIndex = -1;
+      tab.id = `project-file-${index + 1}`;
+      card.id = `project-panel-${index + 1}`;
+      card.setAttribute('role', 'tabpanel');
+      card.setAttribute('aria-labelledby', tab.id);
+      card.tabIndex = 0;
+      tab.textContent = card.querySelector('h3').textContent.trim();
+      projectFileList.appendChild(tab);
+
+      const selectProject = () => {
+        activeProject = card;
+        updateProjects();
+      };
+      tab.addEventListener('focus', selectProject);
+      tab.addEventListener('click', selectProject);
+      tab.addEventListener('keydown', event => {
+        const availableTabs = projectFileTabs
+          .filter(({ card: candidate }) => !candidate.hidden)
+          .map(({ tab: candidateTab }) => candidateTab);
+        const currentIndex = availableTabs.indexOf(tab);
+        let nextIndex;
+
+        if (event.key === 'ArrowRight') {
+          nextIndex = (currentIndex + 1) % availableTabs.length;
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (currentIndex - 1 + availableTabs.length) % availableTabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = availableTabs.length - 1;
+        } else {
+          return;
+        }
+
+        event.preventDefault();
+        availableTabs[nextIndex].focus();
+      });
+
+      return { card, tab };
+    });
+    let activeProject = projectCards[0] || null;
 
     function updateProjects() {
       const activeFilters = [...filterButtons]
         .filter(button => button.getAttribute('aria-pressed') === 'true')
         .map(button => button.dataset.filter);
-      let visibleCount = 0;
-
-      projectCards.forEach(card => {
+      const visibleProjects = projectCards.filter(card => {
         const technologies = card.dataset.technologies.split(' ');
-        const isVisible = activeFilters.length === 0
+        return activeFilters.length === 0
           || activeFilters.some(filter => technologies.includes(filter));
-        card.hidden = !isVisible;
-        if (isVisible) visibleCount++;
       });
 
-      projectCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'project' : 'projects'} to explore`;
-      noProjectsMessage.hidden = visibleCount !== 0;
+      if (!visibleProjects.includes(activeProject)) {
+        activeProject = visibleProjects[0] || null;
+      }
+
+      projectFileTabs.forEach(({ card, tab }) => {
+        const isVisible = visibleProjects.includes(card);
+        tab.hidden = !isVisible;
+        const isSelected = card === activeProject;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        card.hidden = !isVisible || card !== activeProject;
+      });
+
+      projectFileCabinet.hidden = visibleProjects.length === 0;
+      projectCount.textContent = `${visibleProjects.length} ${visibleProjects.length === 1 ? 'project' : 'projects'} to explore`;
+      noProjectsMessage.hidden = visibleProjects.length !== 0;
     }
 
     filterButtons.forEach(button => {
@@ -315,6 +464,8 @@
         updateProjects();
       });
     });
+
+    updateProjects();
   </script>
   <script src="chat-widget.js"
           data-endpoint="https://my-chatbot.jeanpcq.workers.dev"
