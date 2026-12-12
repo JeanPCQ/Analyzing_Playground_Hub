@@ -119,7 +119,7 @@ export default {
 
 async function loadPortfolio() {
   if (portfolioCache.facts && Date.now() - portfolioCache.loadedAt < PORTFOLIO_CACHE_MS) {
-    return portfolioCache.facts;
+    return portfolioCache;
   }
 
   const response = await fetch(PORTFOLIO_PAGE_URL, {
