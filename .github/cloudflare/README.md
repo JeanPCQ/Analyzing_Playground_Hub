@@ -1,6 +1,6 @@
 # Cloudflare portfolio assistant
 
-The Worker reads the live GitHub Pages homepage, `index.html`, and extracts its introduction, project cards, Stories, and contact cards. Maintain those facts in `index.html`; no separate data file is needed. After GitHub Pages publishes an edit, the Worker picks it up within 10 minutes.
+The Worker reads the live GitHub Pages homepage, `index.html`, and extracts its introduction, project cards, Work Highlights, and contact cards. Maintain those facts in `index.html`; no separate data file is needed. After GitHub Pages publishes an edit, the Worker picks it up within 10 minutes.
 
 ## Deploy the Worker
 

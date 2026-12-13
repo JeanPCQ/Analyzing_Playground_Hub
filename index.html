@@ -12,7 +12,7 @@
     <div class="site-nav-inner">
       <div class="site-nav-links">
         <a href="#projects">Projects</a>
-        <a href="#stories">Stories</a>
+        <a href="#highlights">Work Highlights</a>
         <a href="#contact">Contact</a>
       </div>
     </div>
@@ -250,13 +250,13 @@
       <p class="no-projects" role="status" hidden>No projects match those tags yet. Try another tag!</p>
     </section>
 
-    <section class="stories" id="stories" aria-labelledby="stories-title">
+    <section class="stories" id="highlights" aria-labelledby="highlights-title">
       <div class="section-heading">
-        <h2 id="stories-title">Stories</h2>
+        <h2 id="highlights-title">Work Highlights</h2>
       </div>
 
       <div class="story-list">
-        <article class="story-card" id="story-duty-drawback">
+        <article class="story-card" id="highlight-duty-drawback">
           <details>
             <summary class="story-front-page">
               <span class="story-number">01</span>
@@ -287,7 +287,7 @@
             </div>
           </details>
         </article>
-        <article class="story-card" id="story-mrp-shortages">
+        <article class="story-card" id="highlight-mrp-shortages">
           <details>
             <summary class="story-front-page">
               <span class="story-number">02</span>
@@ -314,6 +314,39 @@
                   <p class="story-detail-label">The scale and outcomes</p>
                   <p><strong>Netceed:</strong> Shortage-driven purchase orders were valued at $100K–$150K per day, and order cancellations valued at $100K were avoided.</p>
                   <p><strong>Metrohm:</strong> Avoided $80K in unnecessary production and reduced shortages by $40K.</p>
+                </div>
+              </div>
+              <p class="story-tools"><strong>Tools:</strong> SQL · Python</p>
+            </div>
+          </details>
+        </article>
+        <article class="story-card" id="highlight-netceed-single-source">
+          <details>
+            <summary class="story-front-page">
+              <span class="story-number">03</span>
+              <h3>From Multiple Sources to a Single Source of Truth</h3>
+              <span class="story-toggle story-toggle-open">Read <span aria-hidden="true">+</span></span>
+              <span class="story-toggle story-toggle-close">Close <span aria-hidden="true">−</span></span>
+            </summary>
+            <div class="story-body">
+              <p class="story-kicker">NETCEED · DATA INTEGRATION AND MIGRATION</p>
+              <p class="story-summary">
+                Jean Pierre worked on both phases of a project that brought 500 GB of data from six source systems together, first for reporting and then into one central system.
+              </p>
+              <div class="story-details">
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The challenge</p>
+                  <p>Data was spread across six different source systems, and the business needed reliable reporting across all of them.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">Phase 1 · Harmonize for reporting</p>
+                  <p>Jean Pierre built ETL pipelines using SQL to extract data from multiple sources and Python (fuzzy matching via SequenceMatcher) to identify duplicate master records with inconsistent naming. He then created master mapping tables to standardize source-specific IDs into a single Master ID, linking all related transactions and documents to one unified record for accurate reporting.</p>
+                  <p class="story-detail-label">Phase 2 · Migrate to the central system</p>
+                  <p>Leveraged the established master mapping logic to execute a full data migration into the central system. Rebuilt the transformation logic in SQL for automated, high-performance syncing with ongoing updates, and oversaw end-to-end mapping, loading, and validation of the migrated data.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The scale and outcomes</p>
+                  <p>Six sources and 500 GB of data were consolidated into a single source of truth, and duplicate records were cut by 15%.</p>
                 </div>
               </div>
               <p class="story-tools"><strong>Tools:</strong> SQL · Python</p>
@@ -369,9 +402,9 @@
     const projectCount = document.querySelector('.project-count');
     const noProjectsMessage = document.querySelector('.no-projects');
 
-    // Opens the story named in the URL hash, e.g. #story-duty-drawback from an assistant link.
+    // Opens the work highlight named in the URL hash, e.g. #highlight-duty-drawback from an assistant link.
     const openStoryFromHash = () => {
-      const card = location.hash.startsWith('#story-') && document.getElementById(location.hash.slice(1));
+      const card = location.hash.startsWith('#highlight-') && document.getElementById(location.hash.slice(1));
       const details = card && card.querySelector('details');
       if (!details) return;
       details.open = true;

@@ -1209,6 +1209,11 @@ h2 {
   margin-bottom: 0;
 }
 
+/* A second label in the same column, e.g. Phase 2 under Phase 1. */
+.story-detail-section > p + .story-detail-label {
+  margin-top: 24px;
+}
+
 .story-detail-label {
   margin-bottom: 8px;
   color: #000;
