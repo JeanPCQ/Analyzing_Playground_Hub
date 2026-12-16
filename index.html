@@ -324,7 +324,7 @@
           <details>
             <summary class="story-front-page">
               <span class="story-number">03</span>
-              <h3>From Multiple Sources to a Single Source of Truth</h3>
+              <h3>500 GB of Data, 6 Sources, but 1 Source of Truth</h3>
               <span class="story-toggle story-toggle-open">Read <span aria-hidden="true">+</span></span>
               <span class="story-toggle story-toggle-close">Close <span aria-hidden="true">−</span></span>
             </summary>
@@ -350,6 +350,40 @@
                 </div>
               </div>
               <p class="story-tools"><strong>Tools:</strong> SQL · Python</p>
+            </div>
+          </details>
+        </article>
+        <article class="story-card" id="highlight-ai-agents">
+          <details>
+            <summary class="story-front-page">
+              <span class="story-number">04</span>
+              <h3>AI Agents Cut Research from Days to Minutes</h3>
+              <span class="story-toggle story-toggle-open">Read <span aria-hidden="true">+</span></span>
+              <span class="story-toggle story-toggle-close">Close <span aria-hidden="true">−</span></span>
+            </summary>
+            <div class="story-body">
+              <p class="story-kicker">AI · DATA AND AUTOMATION</p>
+              <p class="story-summary">
+                Jean Pierre built a trusted data foundation and department-specific AI agents to help teams get answers and automate routine work.
+              </p>
+              <div class="story-details">
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The challenge</p>
+                  <p>Departments can spend days researching, answering data questions, and preparing routine communications.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The approach</p>
+                  <p><strong>ETL:</strong> Cleaned source-system data and loaded it into department schemas, with clear views such as <code>SALES.vw_sales_lines</code> that define business terms like "open order."</p>
+                  <p><strong>Metadata layer:</strong> Described each view and key column in SQL Server and compiled the descriptions into a data dictionary, so the AI knows what the data means.</p>
+                  <p><strong>Department AI agents:</strong> Each department’s Copilot agent uses the metadata, follows clear response instructions, and has read-only access to its own department’s views only.</p>
+                </div>
+                <div class="story-detail-section">
+                  <p class="story-detail-label">The results</p>
+                  <p>Research that used to take days can now take minutes.</p>
+                  <p>Shared, clearly defined rules give users consistent answers. AI-assisted automation can also generate reports and draft email templates for suppliers and customers.</p>
+                </div>
+              </div>
+              <p class="story-tools"><strong>Tools:</strong> SQL Server · SQL · Copilot</p>
             </div>
           </details>
         </article>

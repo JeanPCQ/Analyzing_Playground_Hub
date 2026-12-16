@@ -13,12 +13,7 @@
   .cw-teaser{position:fixed;right:20px;bottom:88px;width:320px;max-width:calc(100vw - 40px);
     padding:14px 42px 14px 16px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;
     box-shadow:0 4px 18px rgba(0,0,0,.16);z-index:99998;
-    font-family:system-ui,-apple-system,sans-serif;color:#111;
-    animation:cw-teaser-nudge 5s ease-in-out 1.2s infinite}
-  @keyframes cw-teaser-nudge{0%,13%,100%{transform:translateX(0) rotate(0)}
-    2.6%,7.8%{transform:translateX(-5px) rotate(-1deg)}
-    5.2%,10.4%{transform:translateX(5px) rotate(1deg)}}
-  @media(prefers-reduced-motion:reduce){.cw-teaser{animation:none}}
+    font-family:system-ui,-apple-system,sans-serif;color:#111}
   .cw-teaser[hidden]{display:none}
   .cw-teaser:after{content:"";position:absolute;right:20px;bottom:-8px;width:14px;height:14px;
     background:#fff;border-right:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;
