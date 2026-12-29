@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pick an AI agent and ask about purchase orders or sales orders. Answers come from a live database.">
+  <title>AI Data Agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top"><a href="../index.html">Back to Project Playground</a></header>
+
+  <main id="lobby">
+    <div class="intro">
+      <h1>Who do you want to ask?</h1>
+      <p>Each agent knows one department. Pick one, ask in your own words, and it looks up the answer in a live database.</p>
+    </div>
+    <div class="agents" id="agents"></div>
+    <p class="fine">The company, its customers and its orders are made up for this demo.</p>
+  </main>
+
+  <main id="desk" hidden>
+    <div class="station">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <div class="talk">
+        <div class="name-row">
+          <h1 id="agent-name"></h1>
+          <button type="button" class="plain" id="back">Pick another agent</button>
+        </div>
+        <p class="asked" id="asked" hidden></p>
+        <p class="bubble" id="bubble" aria-live="polite"></p>
+        <form id="form">
+          <label for="question">Your question</label>
+          <div class="ask">
+            <input id="question" maxlength="500" autocomplete="off">
+            <button type="submit" id="send">Ask</button>
+          </div>
+        </form>
+        <div class="samples" id="samples" role="group" aria-label="Sample questions"></div>
+      </div>
+    </div>
+    <section class="result" id="result" aria-label="Results" hidden></section>
+    <section class="earlier" id="earlier" hidden>
+      <h2>Earlier questions</h2>
+      <ul></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
