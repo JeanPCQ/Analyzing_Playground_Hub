@@ -47,13 +47,54 @@
         <div>
           <h2 id="projects-title">Project Files</h2>
         </div>
-        <p class="project-count" aria-live="polite">5 projects to explore</p>
+        <p class="project-count" aria-live="polite">6 projects to explore</p>
       </div>
 
       <div class="project-grid project-organizer">
         <div class="project-file-cabinet">
           <div class="project-file-list" role="tablist" aria-label="Project files"></div>
         </div>
+        <article class="project-card project-row" data-technologies="javascript sql">
+          <div class="project-row-copy">
+            <p class="project-row-label">Live AI demo · Cloudflare + database</p>
+            <h3>AI Agent</h3>
+            <p>Department AI agents for Purchasing and Sales that answer plain-English questions by querying a live database through a Cloudflare Worker, then show the rows and the SQL behind every answer.</p>
+            <ul class="project-row-features">
+              <li>One agent per department · each sees only its own data, so nothing leaks across teams</li>
+              <li>Questions answered in seconds · no waiting on a report or writing SQL by hand</li>
+            </ul>
+            <a class="card-link" href="AI-Agent-Data/index.html">View project <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="project-row-preview">
+            <p class="project-preview-caption">Purchasing agent <span>· sample data</span></p>
+            <div class="project-preview" aria-hidden="true">
+              <div class="preview-window-bar">
+                <span class="preview-window-dots"><i></i><i></i><i></i></span>
+                <span class="preview-address">AI Data Agents</span>
+                <span class="preview-local-label">LIVE</span>
+              </div>
+              <div class="preview-app">
+                <div class="preview-toolbar">
+                  <strong>Ask Purchasing</strong>
+                  <span class="preview-search">Which vendor has the most money still open?</span>
+                  <span class="preview-add">Ask</span>
+                </div>
+                <div class="preview-statuses"><span>Purchasing</span><span>Sales</span></div>
+                <p class="agent-preview-reply">Harbor Metals has the most still open: $48,200 across 6 PO lines.</p>
+                <div class="preview-table-heading"><strong>Rows from the database</strong><span>Show the query</span></div>
+                <table class="preview-table">
+                  <thead><tr><th>Vendor</th><th>Still open</th><th>Lines</th></tr></thead>
+                  <tbody>
+                    <tr><td>Harbor Metals</td><td>$48,200.00</td><td>6</td></tr>
+                    <tr><td>Pinecrest Supply</td><td>$31,750.00</td><td>4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="project-preview-footnote">Illustrative preview with made-up data. Ask your own questions on the project page.</p>
+          </div>
+        </article>
+
         <article class="project-card project-row" data-technologies="javascript">
           <div class="project-row-copy">
             <p class="project-row-label">Interactive demo · JavaScript</p>

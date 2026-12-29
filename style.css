@@ -560,6 +560,19 @@ h2 {
   color: #bd4d43;
 }
 
+/* The agent's answer in the AI Agent preview. Scoped to beat the general .project-card p rule. */
+.project-card .agent-preview-reply {
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border-left: 3px solid #1f4fa8;
+  border-radius: 0 6px 6px 0;
+  background: #f4f6f9;
+  color: #364252;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
 .project-preview-footnote {
   margin: 8px 0 0;
   color: #6b7684;
@@ -978,7 +991,7 @@ h2 {
 .project-file-list {
   display: grid;
   min-width: 0;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: end;
   gap: 5px;
   padding: 8px 8px 0;
